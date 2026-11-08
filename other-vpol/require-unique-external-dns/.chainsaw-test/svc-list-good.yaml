@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: list-goodsvc01
+  namespace: unique-external-dns-ns
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: "multi3.example.com, multi4.example.com"
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 80
+  selector:
+    run: nginx
