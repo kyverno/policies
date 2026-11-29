@@ -11,4 +11,11 @@ metadata:
   name: goodpdb02
 spec:
   maxUnavailable: 1
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: goodpdb03
+spec:
+  maxUnavailable: 25%
 
