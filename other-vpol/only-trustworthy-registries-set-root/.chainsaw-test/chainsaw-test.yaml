@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: only-trustworthy-registries-set-root
+spec:
+  steps:
+  - name: step-01
+    try:
+    - apply:
+        file: ../only-trustworthy-registries-set-root.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: only-trustworthy-registries-set-root
+          spec:
+            validationActions:
+              - Deny
+    - assert:
+        file: policy-ready.yaml
+  - name: step-02
+    try:
+    - apply:
+        file: pods-good.yaml
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'Images with root user are not allowed to be pulled from any registry other than ghcr.io.')): true
+        file: pods-bad.yaml
+    - apply:
+        file: podcontrollers-good.yaml
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'Images with root user are not allowed to be pulled from any registry other than ghcr.io.')): true
+        file: podcontrollers-bad.yaml

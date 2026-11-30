@@ -1,0 +1,48 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: time-bound-policy
+  annotations:
+    policies.kyverno.io/title: Time-Bound Policy
+    policies.kyverno.io/category: Other
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kubernetes-version: "1.30"
+    policies.kyverno.io/subject: ConfigMap
+    policies.kyverno.io/description: >-
+      Sometimes a policy should be active or inactive based on a time window
+      determined as part of the policy. Whether the policy should come into play
+      should be dependent on that time. This policy illustrates how to time-bound
+      any policy by using CEL time functions. In this case, the policy enforces
+      that label `foo` be required on all ConfigMaps during the hours of 8am-5pm
+      EST, expressed as the UTC hours 13 through 22. Change `startHourUTC` and
+      `endHourUTC` to move the window; a window whose start is later than its end
+      wraps past midnight UTC.
+spec:
+  evaluation:
+    background:
+      enabled: false
+  validationActions: ["Audit"]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["configmaps"]
+  variables:
+    - name: startHourUTC
+      expression: '13'
+    - name: endHourUTC
+      expression: '22'
+    - name: currentHourUTC
+      expression: time.now().getHours('UTC')
+    - name: inWindow
+      expression: >-
+        variables.startHourUTC <= variables.endHourUTC
+        ? (variables.currentHourUTC >= variables.startHourUTC && variables.currentHourUTC <= variables.endHourUTC)
+        : (variables.currentHourUTC >= variables.startHourUTC || variables.currentHourUTC <= variables.endHourUTC)
+  validations:
+    - expression: >-
+        !variables.inWindow ||
+        object.metadata.?labels[?'foo'].orValue('') != ''
+      message: The foo label must be set.

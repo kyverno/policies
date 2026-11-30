@@ -1,0 +1,20 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Context
+metadata:
+  name: context
+spec:
+  images:
+  # From ghcr.io, so allowed even though it sets no User.
+  - image: ghcr.io/kyverno/kyverno:latest
+    config:
+      config: {}
+  # Not from ghcr.io, but allowed because it sets a User.
+  - image: busybox:1.28
+    config:
+      config:
+        User: root
+  # Not from ghcr.io and sets no User.
+  - image: nginx:latest
+    config:
+      config:
+        User: ""

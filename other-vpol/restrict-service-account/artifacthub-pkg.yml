@@ -1,0 +1,23 @@
+name: restrict-service-account-vpol
+version: 1.0.0
+displayName: Restrict Service Account in ValidatingPolicy
+description: >-
+  Users may be able to specify any ServiceAccount which exists in their Namespace without restrictions. Confining Pods to a list of authorized ServiceAccounts can be useful to ensure applications in those Pods do not have more privileges than they should. This policy verifies that in the `staging` Namespace the ServiceAccount being specified is matched based on the image of the first container.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/other-vpol/restrict-service-account/restrict-service-account.yaml
+  ```
+keywords:
+  - kyverno
+  - Other
+  - ValidatingPolicy
+readme: |
+  Users may be able to specify any ServiceAccount which exists in their Namespace without restrictions. Confining Pods to a list of authorized ServiceAccounts can be useful to ensure applications in those Pods do not have more privileges than they should. This policy verifies that in the `staging` Namespace the ServiceAccount being specified is matched based on the image of the first container.
+
+  Refer to the documentation and policy for more information.
+annotations:
+  kyverno/category: "Sample"
+  kyverno/kubernetesVersion: "1.30"
+  kyverno/subject: "Pod,ServiceAccount"
+digest: 15bf2bc102117ea715385ef6a2a3fda472debb707393a7d46e7c55593d5d3ca8
+createdAt: "2026-11-30T00:00:00Z"

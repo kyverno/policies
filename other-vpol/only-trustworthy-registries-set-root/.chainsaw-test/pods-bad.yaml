@@ -1,0 +1,20 @@
+# registry.k8s.io/e2e-test-images/busybox:1.36.1-1 is not from ghcr.io and sets no User.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod01
+spec:
+  containers:
+  - name: busybox
+    image: registry.k8s.io/e2e-test-images/busybox:1.36.1-1
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod02
+spec:
+  containers:
+  - name: trusted
+    image: ghcr.io/kyverno/test-busybox:1.35
+  - name: untrusted
+    image: registry.k8s.io/e2e-test-images/busybox:1.36.1-1

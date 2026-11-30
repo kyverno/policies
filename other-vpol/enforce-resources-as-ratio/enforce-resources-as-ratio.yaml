@@ -1,0 +1,36 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: enforce-resources-as-ratio
+  annotations:
+    policies.kyverno.io/title: Enforce Resources as Ratio
+    policies.kyverno.io/category: Other
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kubernetes-version: "1.30"
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/description: >-
+      Resource requests often need to be tailored to the type of workload in the container/Pod.
+      With many different types of applications in a cluster, enforcing hard limits on requests
+      or limits may not work and a ratio may be better suited instead. This policy checks every
+      container in a Pod and ensures that memory limits are no more than 2.5x its requests.
+      A missing memory limit counts as zero and a missing memory request counts as `1m`, so a
+      container that sets a memory limit without a memory request fails.
+spec:
+  validationActions: ["Audit"]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  variables:
+    - name: maxRatio
+      expression: '2.5'
+  validations:
+    - expression: >-
+        object.spec.containers.all(container,
+        quantity(container.?resources.?limits.?memory.orValue('0')).asApproximateFloat() <=
+        variables.maxRatio *
+        quantity(container.?resources.?requests.?memory.orValue('1m')).asApproximateFloat())
+      message: Limits may not exceed 2.5x the requests.
