@@ -33,6 +33,7 @@ spec:
           - UPDATE
         resources:
           - pods
+          - pods/ephemeralcontainers
   variables:
     - name: allContainers
       expression: "object.spec.containers + object.spec.?initContainers.orValue([]) + object.spec.?ephemeralContainers.orValue([])"
