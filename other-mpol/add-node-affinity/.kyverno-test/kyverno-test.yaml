@@ -33,6 +33,27 @@ results:
   result: pass
 - isMutatingPolicy: true
   kind: Deployment
+  patchedResources: patchedResource-pod-anti-affinity-only.yaml
+  policy: add-node-affinity
+  resources:
+  - pod-anti-affinity-only
+  result: pass
+- isMutatingPolicy: true
+  kind: Deployment
+  patchedResources: patchedResource-preferred-node-affinity-only.yaml
+  policy: add-node-affinity
+  resources:
+  - preferred-node-affinity-only
+  result: pass
+- isMutatingPolicy: true
+  kind: Deployment
+  patchedResources: patchedResource-empty-node-selector-terms.yaml
+  policy: add-node-affinity
+  resources:
+  - empty-node-selector-terms
+  result: pass
+- isMutatingPolicy: true
+  kind: Deployment
   policy: add-node-affinity
   resources:
   - already-affined

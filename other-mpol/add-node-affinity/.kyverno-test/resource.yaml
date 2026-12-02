@@ -97,3 +97,77 @@ spec:
       containers:
       - name: app
         image: busybox:1.36
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pod-anti-affinity-only
+spec:
+  selector:
+    matchLabels:
+      app: pod-anti-affinity-only
+  template:
+    metadata:
+      labels:
+        app: pod-anti-affinity-only
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: pod-anti-affinity-only
+      containers:
+      - name: app
+        image: busybox:1.36
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: preferred-node-affinity-only
+spec:
+  selector:
+    matchLabels:
+      app: preferred-node-affinity-only
+  template:
+    metadata:
+      labels:
+        app: preferred-node-affinity-only
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 1
+            preference:
+              matchExpressions:
+              - key: disktype
+                operator: In
+                values:
+                - ssd
+      containers:
+      - name: app
+        image: busybox:1.36
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: empty-node-selector-terms
+spec:
+  selector:
+    matchLabels:
+      app: empty-node-selector-terms
+  template:
+    metadata:
+      labels:
+        app: empty-node-selector-terms
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms: []
+      containers:
+      - name: app
+        image: busybox:1.36

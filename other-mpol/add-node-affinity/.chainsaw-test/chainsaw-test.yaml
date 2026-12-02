@@ -44,3 +44,9 @@ spec:
                     requiredDuringSchedulingIgnoredDuringExecution:
                       nodeSelectorTerms:
                       - (length(matchExpressions)): 2
+  - name: step-04-partial-affinity
+    try:
+    - apply:
+        file: partial-affinity-deployments.yaml
+    - assert:
+        file: partial-affinity-deployments-patched.yaml
