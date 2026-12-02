@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: preferred-node-affinity-only
+spec:
+  selector:
+    matchLabels:
+      app: preferred-node-affinity-only
+  template:
+    metadata:
+      labels:
+        app: preferred-node-affinity-only
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 1
+            preference:
+              matchExpressions:
+              - key: disktype
+                operator: In
+                values:
+                - ssd
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: zone_weight
+                operator: Lt
+                values:
+                - "400"
+      containers:
+      - name: app
+        image: busybox:1.36

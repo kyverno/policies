@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pod-anti-affinity-only
+  labels:
+    app: pod-anti-affinity-only
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pod-anti-affinity-only
+  template:
+    metadata:
+      labels:
+        app: pod-anti-affinity-only
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: pod-anti-affinity-only
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: zone_weight
+                operator: Lt
+                values:
+                - "400"
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.35
+        command: ["sleep", "3600"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: preferred-node-affinity-only
+  labels:
+    app: preferred-node-affinity-only
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: preferred-node-affinity-only
+  template:
+    metadata:
+      labels:
+        app: preferred-node-affinity-only
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 1
+            preference:
+              matchExpressions:
+              - key: disktype
+                operator: In
+                values:
+                - ssd
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: zone_weight
+                operator: Lt
+                values:
+                - "400"
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.35
+        command: ["sleep", "3600"]
