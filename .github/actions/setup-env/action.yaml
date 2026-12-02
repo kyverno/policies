@@ -69,7 +69,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        curl -fsSL https://raw.githubusercontent.com/kyverno/kyverno/main/config/install-latest-testing.yaml -o install-latest-testing.yaml
+        curl -fsSL --retry 2 --retry-delay 5 --retry-all-errors https://raw.githubusercontent.com/kyverno/kyverno/main/config/install-latest-testing.yaml -o install-latest-testing.yaml
         kubectl create --dry-run=client -f install-latest-testing.yaml -o json | jq -s -e '
           def expected:
             {"kyverno-admission-controller": "kyverno",
