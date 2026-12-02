@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: require-cpu-limits
+spec:
+  steps:
+  - name: step-01
+    try:
+    - apply:
+        file: ephemeral-rbac.yaml
+    - script:
+        content: |
+          set -eu
+          for attempt in $(seq 1 30); do
+            ready=true
+            for verb in get list watch; do
+              if ! kubectl auth can-i "$verb" pods --subresource=ephemeralcontainers --as=system:serviceaccount:kyverno:kyverno-admission-controller | grep -qx yes; then
+                ready=false
+              fi
+              if ! kubectl auth can-i "$verb" pods --subresource=ephemeralcontainers --as=system:serviceaccount:kyverno:kyverno-reports-controller | grep -qx yes; then
+                ready=false
+              fi
+            done
+            if [ "$ready" = true ]; then exit 0; fi
+            sleep 1
+          done
+          echo 'ephemeral-container RBAC aggregation did not become observable' >&2
+          exit 1
+    - apply:
+        file: ../require-cpu-limits.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-cpu-limits
+          spec:
+            validationActions:
+             - Deny
+    - assert:
+        file: policy-ready.yaml
+    - sleep: 
+       duration: 10s
+  - name: step-02
+    try:
+    - apply:
+        file: pod-good.yaml
+    - apply:
+        expect:
+        - check:
+            ($error != null): true
+        file: pod-bad.yaml
+    - apply:
+        file: podcontroller-good.yaml
+    - apply:
+        expect:
+        - check:
+            ($error != null): true
+        file: podcontroller-bad.yaml
