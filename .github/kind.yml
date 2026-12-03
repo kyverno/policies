@@ -27,12 +27,11 @@ nodes:
         nodeRegistration:
           kubeletExtraArgs:
             node-labels: "ingress-ready=true"
+    # Let kind choose host ports so runner services cannot collide with them.
     extraPortMappings:
       - containerPort: 80
-        hostPort: 80
         protocol: TCP
       - containerPort: 443
-        hostPort: 443
         protocol: TCP
   - role: worker
   - role: worker
