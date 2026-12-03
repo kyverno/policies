@@ -63,3 +63,15 @@ results:
   resources:
   - goodcronjob01
   result: pass
+- isValidatingPolicy: true
+  kind: ReplicationController
+  policy: disallow-default-namespace
+  resources:
+  - badreplicationcontroller01
+  result: fail
+- isValidatingPolicy: true
+  kind: ReplicationController
+  policy: disallow-default-namespace
+  resources:
+  - goodreplicationcontroller01
+  result: pass

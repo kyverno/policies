@@ -137,3 +137,24 @@ spec:
             - "sleep"
             - "3000"
           restartPolicy: OnFailure
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: good-replicationcontroller
+  namespace: not-default-ns
+spec:
+  replicas: 1
+  selector:
+    app: busybox
+  template:
+    metadata:
+      labels:
+        app: busybox
+    spec:
+      containers:
+      - image: ghcr.io/kyverno/test-busybox:1.35
+        name: busybox
+        command:
+        - "sleep"
+        - "3000"

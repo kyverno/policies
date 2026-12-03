@@ -63,3 +63,8 @@ spec:
         - check:
             (contains($error, 'Policy disallow-default-namespace failed')): true
         file: cronjob-default.yaml
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'Policy disallow-default-namespace failed')): true
+        file: rc-default.yaml
