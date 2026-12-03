@@ -34,6 +34,8 @@ spec:
         - apply:
             file: good-certificate.yaml
         - apply:
+            file: default-duration-certificate.yaml
+        - apply:
             expect:
               - check:
                   (contains($error, 'Policy cert-manager-limit-duration failed') && contains($error, 'Certificate duration must not exceed 2400h (100 days).')): true
