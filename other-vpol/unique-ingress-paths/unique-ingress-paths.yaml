@@ -39,7 +39,7 @@ spec:
             rule.http.paths.orValue([]).exists(path, 
               (
                 !(path.path in exceptions.allowedValues.orValue([])) &&
-                variables.allpaths.orValue([]).exists(existing_ingress, 
+                dyn(variables.allpaths.orValue([])).exists(existing_ingress,
                   existing_ingress.spec.rules.orValue([]).exists(existing_rule, 
                     existing_rule.http.paths.orValue([]).exists(existing_path, 
                       existing_path.path == path.path &&
@@ -48,7 +48,7 @@ spec:
                   )
                 )
                 &&
-                ! variables.nspath.orValue([]).exists(existing_ingress, 
+                ! dyn(variables.nspath.orValue([])).exists(existing_ingress,
                         existing_ingress.metadata.namespace != object.metadata.namespace &&
 
                   existing_ingress.spec.rules.orValue([]).exists(existing_rule, 
