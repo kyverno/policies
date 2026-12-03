@@ -1,0 +1,20 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: unique-ingress-paths
+context: context.yaml
+policies:
+- ../unique-ingress-paths.yaml
+resources:
+- resources.yaml
+results:
+- isValidatingPolicy: true
+  policy: unique-ingress-path
+  kind: Ingress
+  resources: [unique-path]
+  result: pass
+- isValidatingPolicy: true
+  policy: unique-ingress-path
+  kind: Ingress
+  resources: [duplicate-path]
+  result: fail
