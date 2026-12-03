@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: unique-path
+  namespace: default
+  uid: unique
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /unused
+        pathType: Prefix
+        backend:
+          service:
+            name: app
+            port:
+              number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: duplicate-path
+  namespace: default
+  uid: duplicate
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /taken
+        pathType: Prefix
+        backend:
+          service:
+            name: app
+            port:
+              number: 80

@@ -49,7 +49,7 @@ spec:
     # A Server matches when every entry of its podSelector.matchLabels is in the labels.
     - name: hasServer
       expression: >-
-        variables.servers.exists(s,
+        dyn(variables.servers).exists(s,
           cel.bind(ml, s.spec.?podSelector.?matchLabels.orValue(null),
             ml != null && ml.all(k, variables.labels[?k].orValue(null) == ml[k])))
   validations:
