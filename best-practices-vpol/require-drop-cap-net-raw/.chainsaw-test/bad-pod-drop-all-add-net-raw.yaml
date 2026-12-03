@@ -13,3 +13,20 @@ spec:
           - ALL
         add:
           - NET_RAW
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dropall-and-netraw-addnetraw-bad
+spec:
+  automountServiceAccountToken: false
+  containers:
+  - name: drop-both-add-net-raw
+    image: ghcr.io/kyverno/test-busybox:1.35
+    securityContext:
+      capabilities:
+        drop:
+          - ALL
+          - NET_RAW
+        add:
+          - NET_RAW
