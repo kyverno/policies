@@ -51,3 +51,15 @@ results:
   resources:
   - exception-net-raw-positive
   result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
+  - drop-all-add-net-raw-bad
+  result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
+  - drop-all-add-other-good
+  result: pass
