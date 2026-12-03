@@ -39,3 +39,27 @@ results:
   resources:
   - exception-default-namespace
   result: pass
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: disallow-default-namespace
+  resources:
+  - badreplicaset01
+  result: fail
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: disallow-default-namespace
+  resources:
+  - goodreplicaset01
+  result: pass
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: disallow-default-namespace
+  resources:
+  - badcronjob01
+  result: fail
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: disallow-default-namespace
+  resources:
+  - goodcronjob01
+  result: pass

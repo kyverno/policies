@@ -34,11 +34,11 @@ spec:
       - apiGroups: [apps]
         apiVersions: [v1]
         operations: [CREATE, UPDATE]
-        resources: [daemonsets, deployments, statefulsets]
+        resources: [daemonsets, deployments, replicasets, statefulsets]
       - apiGroups: [batch]
         apiVersions: [v1]
         operations: [CREATE, UPDATE]
-        resources: [jobs]
+        resources: [cronjobs, jobs]
   validations:
     - expression: >-
         'namespace:default' in exceptions.allowedValues ||
