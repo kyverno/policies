@@ -14,11 +14,17 @@ results:
   policy: only-trustworthy-registries-set-root
   resources:
   - pod-with-untrusted-root-image
+  - pod-with-untrusted-user-root
+  - pod-with-untrusted-user-zero
+  - pod-with-untrusted-user-zero-zero
+  - pod-with-untrusted-user-root-root
   result: fail
 - isValidatingPolicy: true
   kind: Pod
   policy: only-trustworthy-registries-set-root
   resources:
-  - pod-with-root-user
   - pod-with-trusted-registry
+  - pod-with-trusted-registry-explicit-root
+  - pod-with-numeric-non-root-user
+  - pod-with-named-non-root-user
   result: pass

@@ -8,3 +8,39 @@ spec:
     image: ghcr.io/kyverno/kyverno:latest
   - name: nginx
     image: nginx:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-untrusted-user-root
+spec:
+  containers:
+  - name: user-root
+    image: example.com/user-root:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-untrusted-user-zero
+spec:
+  containers:
+  - name: user-zero
+    image: example.com/user-zero:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-untrusted-user-zero-zero
+spec:
+  containers:
+  - name: user-zero-zero
+    image: example.com/user-zero-zero:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-untrusted-user-root-root
+spec:
+  containers:
+  - name: user-root-root
+    image: example.com/user-root-root:latest

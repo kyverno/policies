@@ -14,7 +14,8 @@ metadata:
       use of those images should be carefully restricted to prevent unneeded privileges.
       This policy blocks any image that runs as root if it does not come from a trustworthy
       registry, `ghcr.io` in this case. An image runs as root when its image config sets
-      no `User`.
+      no `User`, or sets it to `root` or `0` (with or without a group, such as `0:0` or
+      `root:root`).
 spec:
   validationActions: ["Audit"]
   matchConstraints:
@@ -30,5 +31,5 @@ spec:
     - expression: >-
         object.spec.containers.all(container,
         image(container.image).registry() == variables.trustedRegistry ||
-        image.GetMetadata(container.image).config.?config.?User.orValue('') != '')
+        !image.GetMetadata(container.image).config.?config.?User.orValue('').matches('^(root|0+)?(:.*)?$'))
       message: Images with root user are not allowed to be pulled from any registry other than ghcr.io.

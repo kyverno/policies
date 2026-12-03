@@ -10,8 +10,26 @@ spec:
 apiVersion: v1
 kind: Pod
 metadata:
-  name: pod-with-root-user
+  name: pod-with-trusted-registry-explicit-root
+spec:
+  containers:
+  - name: root
+    image: ghcr.io/example/root:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-numeric-non-root-user
 spec:
   containers:
   - name: busybox
     image: busybox:1.28
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-named-non-root-user
+spec:
+  containers:
+  - name: nobody
+    image: example.com/nobody:latest
