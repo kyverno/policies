@@ -42,5 +42,5 @@ spec:
   validations:
     - expression: >-
         'namespace:default' in exceptions.allowedValues ||
-        object.metadata.?namespace.orValue('default') != 'default'
+        !(object.metadata.?namespace.orValue('') in ['', 'default'])
       message: "Using 'default' namespace is not allowed."

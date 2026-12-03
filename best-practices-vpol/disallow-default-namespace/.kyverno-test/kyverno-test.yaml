@@ -75,3 +75,9 @@ results:
   resources:
   - goodreplicationcontroller01
   result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: disallow-default-namespace
+  resources:
+  - badpod02
+  result: fail

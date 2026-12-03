@@ -173,3 +173,13 @@ spec:
       containers:
       - image: busybox:1.28
         name: busybox
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod02
+  namespace: ""
+spec:
+  containers:
+  - name: nginx
+    image: nginx
