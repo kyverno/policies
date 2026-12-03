@@ -17,6 +17,7 @@ spec:
             name: verify-sbom-cyclonedx
           spec:
             validationActions: [Deny]
+            failurePolicy: Fail
             matchImageReferences:
             - glob: ghcr.io/kyverno/test-verify-image:*
     - assert:

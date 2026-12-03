@@ -17,6 +17,7 @@ metadata:
       and using Cosign's keyless signing. It requires configuration based upon your own values.
 spec:
   validationActions: [Audit]
+  failurePolicy: Ignore
   webhookConfiguration:
     timeoutSeconds: 30
   evaluation:
@@ -46,7 +47,7 @@ spec:
   attestations:
   - name: sbom
     intoto:
-      type: https://cyclonedx.org/schema
+      type: https://cyclonedx.org/bom
   variables:
   - name: allImages
     expression: >-
@@ -60,6 +61,6 @@ spec:
     message: A CycloneDX SBOM attestation signed by the expected subject and issuer is required.
   - expression: >-
       variables.allImages.map(image,
-        extractPayload(image, attestations.sbom).predicate.Data.bomFormat == 'CycloneDX'
+        extractPayload(image, attestations.sbom).predicate.bomFormat == 'CycloneDX'
       ).all(valid, valid)
     message: The attested SBOM must be in CycloneDX format.
