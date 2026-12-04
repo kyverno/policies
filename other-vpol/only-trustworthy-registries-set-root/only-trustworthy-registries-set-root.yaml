@@ -15,7 +15,8 @@ metadata:
       This policy blocks any image that runs as root if it does not come from a trustworthy
       registry, `ghcr.io` in this case. An image runs as root when its image config sets
       no `User`, or sets it to `root` or `0` (with or without a group, such as `0:0` or
-      `root:root`).
+      `root:root`). Regular, init (including restartable sidecar) and ephemeral containers
+      are all checked.
 spec:
   validationActions: ["Audit"]
   matchConstraints:
@@ -23,13 +24,15 @@ spec:
       - apiGroups: [""]
         apiVersions: ["v1"]
         operations: ["CREATE", "UPDATE"]
-        resources: ["pods"]
+        resources: ["pods", "pods/ephemeralcontainers"]
   variables:
     - name: trustedRegistry
       expression: "'ghcr.io'"
   validations:
     - expression: >-
-        object.spec.containers.all(container,
+        (object.spec.containers +
+        object.spec.?initContainers.orValue([]) +
+        object.spec.?ephemeralContainers.orValue([])).all(container,
         image(container.image).registry() == variables.trustedRegistry ||
         !image.GetMetadata(container.image).config.?config.?User.orValue('').matches('^(root|0+)?(:.*)?$'))
       message: Images with root user are not allowed to be pulled from any registry other than ghcr.io.

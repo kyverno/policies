@@ -33,3 +33,21 @@ spec:
   containers:
   - name: nobody
     image: example.com/nobody:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-compliant-init-sidecar-and-ephemeral
+spec:
+  initContainers:
+  - name: init
+    image: ghcr.io/example/root:latest
+  - name: sidecar
+    image: busybox:1.28
+    restartPolicy: Always
+  containers:
+  - name: kyverno
+    image: ghcr.io/kyverno/kyverno:latest
+  ephemeralContainers:
+  - name: debugger
+    image: example.com/nobody:latest

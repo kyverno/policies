@@ -18,6 +18,9 @@ results:
   - pod-with-untrusted-user-zero
   - pod-with-untrusted-user-zero-zero
   - pod-with-untrusted-user-root-root
+  - pod-with-untrusted-root-init-container
+  - pod-with-untrusted-root-sidecar
+  - pod-with-untrusted-root-ephemeral-container
   result: fail
 - isValidatingPolicy: true
   kind: Pod
@@ -27,4 +30,5 @@ results:
   - pod-with-trusted-registry-explicit-root
   - pod-with-numeric-non-root-user
   - pod-with-named-non-root-user
+  - pod-with-compliant-init-sidecar-and-ephemeral
   result: pass

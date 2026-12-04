@@ -44,3 +44,40 @@ spec:
   containers:
   - name: user-root-root
     image: example.com/user-root-root:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-untrusted-root-init-container
+spec:
+  initContainers:
+  - name: init
+    image: example.com/user-root:latest
+  containers:
+  - name: kyverno
+    image: ghcr.io/kyverno/kyverno:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-untrusted-root-sidecar
+spec:
+  initContainers:
+  - name: sidecar
+    image: example.com/user-root:latest
+    restartPolicy: Always
+  containers:
+  - name: kyverno
+    image: ghcr.io/kyverno/kyverno:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-untrusted-root-ephemeral-container
+spec:
+  containers:
+  - name: kyverno
+    image: ghcr.io/kyverno/kyverno:latest
+  ephemeralContainers:
+  - name: debugger
+    image: example.com/user-root:latest
