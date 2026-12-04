@@ -69,3 +69,9 @@ results:
   resources:
   - drop-all-and-net-raw-add-net-raw-bad
   result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
+  - drop-all-add-all-bad
+  result: fail

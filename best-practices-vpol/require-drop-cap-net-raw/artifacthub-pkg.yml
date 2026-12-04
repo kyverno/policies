@@ -2,7 +2,7 @@ name: require-drop-cap-net-raw-VPOL
 version: 1.0.0
 displayName: Drop CAP_NET_RAW in VPOL
 description: >-
-  Capabilities permit privileged actions without giving full root access. The CAP_NET_RAW capability, enabled by default, allows processes in a container to forge packets and bind to any interface potentially leading to MitM attacks. This policy ensures that all containers drop the CAP_NET_RAW ability, either explicitly or by dropping ALL capabilities, and do not add NET_RAW back. Note that this policy also illustrates how to cover drop entries in any case although this may not strictly conform to the Pod Security Standards.
+  Capabilities permit privileged actions without giving full root access. The CAP_NET_RAW capability, enabled by default, allows processes in a container to forge packets and bind to any interface potentially leading to MitM attacks. This policy ensures that all containers drop the CAP_NET_RAW ability, either explicitly or by dropping ALL capabilities, and do not add NET_RAW or ALL back. Note that this policy also illustrates how to cover drop entries in any case although this may not strictly conform to the Pod Security Standards.
 install: |-
   ```shell
   kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/best-practices-vpol/require-drop-cap-net-raw/require-drop-cap-net-raw.yaml
@@ -12,7 +12,7 @@ keywords:
   - Best Practices
   - VPOL
 readme: |
-  Capabilities permit privileged actions without giving full root access. The CAP_NET_RAW capability, enabled by default, allows processes in a container to forge packets and bind to any interface potentially leading to MitM attacks. This policy ensures that all containers drop the CAP_NET_RAW ability, either explicitly or by dropping ALL capabilities, and do not add NET_RAW back. Note that this policy also illustrates how to cover drop entries in any case although this may not strictly conform to the Pod Security Standards.
+  Capabilities permit privileged actions without giving full root access. The CAP_NET_RAW capability, enabled by default, allows processes in a container to forge packets and bind to any interface potentially leading to MitM attacks. This policy ensures that all containers drop the CAP_NET_RAW ability, either explicitly or by dropping ALL capabilities, and do not add NET_RAW or ALL back. Note that this policy also illustrates how to cover drop entries in any case although this may not strictly conform to the Pod Security Standards.
   
   ### Fine-grained PolicyException use
 
@@ -32,5 +32,5 @@ annotations:
   kyverno/category: "Best Practices in VPOL"
   kyverno/kubernetesVersion: "1.30"
   kyverno/subject: "Pod"
-digest: 94c6601fad7f91b4044f729a4ad85c6a54545c25ba932e441a8e399041df519f
+digest: bb190ac912dd7cbea975182ce4c541e53ff5c1cc5392d30c3c2b78787d971bf1
 createdAt: "2025-05-05T13:19:12Z"

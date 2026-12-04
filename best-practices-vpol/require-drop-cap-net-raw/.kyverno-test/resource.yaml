@@ -127,3 +127,16 @@ spec:
       capabilities:
         drop: ["ALL", "NET_RAW"]
         add: ["NET_RAW"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: drop-all-add-all-bad
+spec:
+  containers:
+  - name: drop-all-add-all
+    image: gcr.io/google-samples/node-hello:1.0
+    securityContext:
+      capabilities:
+        drop: ["ALL"]
+        add: ["ALL"]
