@@ -1,0 +1,15 @@
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: allow-exact-pod
+  namespace: policy-exceptions
+spec:
+  policyRefs:
+    - kind: ValidatingPolicy
+      name: restrict-pod-count
+  matchConditions:
+    - name: exact-create-request
+      expression: >-
+        request.kind.kind == 'Pod' &&
+        request.name == 'myapp-pod' &&
+        request.namespace == 'default'

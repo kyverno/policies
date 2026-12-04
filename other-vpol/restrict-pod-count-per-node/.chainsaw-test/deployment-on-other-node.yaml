@@ -1,0 +1,23 @@
+# A Deployment whose Pod template targets another Node is not affected by the
+# minikube count, even when autogeneration evaluates the controller.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-deployment-on-other-node
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: myapp-deployment-on-other-node
+  template:
+    metadata:
+      labels:
+        app: myapp-deployment-on-other-node
+    spec:
+      nodeName: other-node
+      containers:
+        - image: registry.k8s.io/pause:3.9
+          name: pause

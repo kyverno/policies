@@ -1,0 +1,15 @@
+# Scheduler-binding limitation: a Pod without spec.nodeName is not assigned to
+# any Node at admission time, so it is allowed even when `minikube` is at the
+# limit. The scheduler may bind it to `minikube` later; this policy is not a
+# hard scheduler quota.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp-pod-unscheduled
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
