@@ -9,13 +9,20 @@ resources:
 - ../.chainsaw-test/patched-ns-enabled.yaml
 - ../.chainsaw-test/patched-ns-alt.yaml
 - ../.chainsaw-test/patched-ns-none.yaml
+- ../.chainsaw-test/ns-istio-system.yaml
 results:
-- policy: add-ambient-mode-namespace
-  isMutatingPolicy: true
+- isMutatingPolicy: true
   kind: Namespace
+  policy: add-ambient-mode-namespace
   resources:
-  - istio-test-none-ns
+  - istio-test-alt-ns
   - istio-test-dis-ns
   - istio-test-en-ns
-  - istio-test-alt-ns
+  - istio-test-none-ns
   result: pass
+- isMutatingPolicy: true
+  kind: Namespace
+  policy: add-ambient-mode-namespace
+  resources:
+  - istio-system
+  result: skip

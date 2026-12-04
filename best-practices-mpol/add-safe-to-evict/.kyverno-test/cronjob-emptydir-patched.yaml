@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cronjob-emptydir
+  namespace: default
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+          labels:
+            app: mycron
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - image: busybox
+              name: app
+          volumes:
+            - emptyDir: {}
+              name: cache

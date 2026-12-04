@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cronjob-existing-annotation
+  namespace: default
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            cluster-autoscaler.kubernetes.io/safe-to-evict: "false"
+          labels:
+            app: mycron
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: app
+              image: busybox
+          volumes:
+            - name: cache
+              emptyDir: {}
