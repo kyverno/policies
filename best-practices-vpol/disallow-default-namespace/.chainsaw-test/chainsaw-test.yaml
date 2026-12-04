@@ -6,6 +6,28 @@ metadata:
   name: disallow-default-namespace
 spec:
   steps:
+  - name: replicaset-admission
+    try:
+    - script:
+        content: |
+          set -eu
+          kubectl -n kyverno get configmap kyverno -o json |
+            jq '{data: {resourceFilters: (.data.resourceFilters // "")}}' > .replicaset-resource-filters.json
+          jq '.data.resourceFilters |= gsub("\\[ReplicaSet(/[^,]*)?,[^]]*\\]"; "")' \
+            .replicaset-resource-filters.json > .replicaset-enabled.json
+          kubectl -n kyverno patch configmap kyverno --type=merge --patch-file .replicaset-enabled.json
+          kubectl -n kyverno rollout restart deployment/kyverno-admission-controller
+          kubectl -n kyverno rollout status deployment/kyverno-admission-controller --timeout=180s
+    cleanup:
+    - script:
+        content: |
+          set -eu
+          if [ -f .replicaset-resource-filters.json ]; then
+            kubectl -n kyverno patch configmap kyverno --type=merge --patch-file .replicaset-resource-filters.json
+            kubectl -n kyverno rollout restart deployment/kyverno-admission-controller
+            kubectl -n kyverno rollout status deployment/kyverno-admission-controller --timeout=180s
+          fi
+          rm -f .replicaset-resource-filters.json .replicaset-enabled.json
   - name: step-01
     try:
     - apply:

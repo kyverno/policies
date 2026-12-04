@@ -13,7 +13,15 @@ keywords:
   - VPOL
 readme: |
   Kubernetes Namespaces are an optional feature that provide a way to segment and isolate cluster resources across multiple applications and users. As a best practice, workloads should be isolated with Namespaces. Namespaces should be required and the default (empty) Namespace should not be used. This policy validates that Pods and Pod controllers specify a Namespace name other than `default`. Rule auto-generation is disabled here due to Pod controllers need to specify the `namespace` field under the top-level `metadata` object and not at the Pod template level.
-  
+
+  ### Installation scope
+
+  The policy matches ReplicaSets, but the stock Kyverno Helm installation lists
+  `[ReplicaSet,*,*]` in the `resourceFilters` of the `kyverno` ConfigMap, so
+  ReplicaSet admission requests never reach the policy. Remove that filter to
+  enforce the check on standalone ReplicaSets; ReplicaSets owned by a Deployment
+  are already covered through the Deployment's namespace.
+
   ### Fine-grained PolicyException use
 
   Enable PolicyException support in Kyverno, reference the `ValidatingPolicy` named
