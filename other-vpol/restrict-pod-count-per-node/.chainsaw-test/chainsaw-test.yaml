@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: restrict-pod-count-per-node
+spec:
+  # Disable templating because it can cause issues with ValidatingPolicy.
+  template: false
+  steps:
+  - name: step-01
+    try:
+    # Clean up leftovers from a previous failed run before creating the
+    # pre-policy Pods.
+    - script:
+        content: |
+          kubectl delete validatingpolicy restrict-pod-count --ignore-not-found
+          kubectl delete namespace restrict-pod-count-ns --ignore-not-found --wait=true
+    - apply:
+        file: ns.yaml
+    # Create 11 Pods before the policy is installed so the suite can test
+    # both the "more than 10 Pods" and the "9 -> 10" boundary cases.
+    # NOTE: this assumes the cluster has no other Pods whose
+    # spec.nodeName is literally `minikube` (typical for KinD clusters).
+    - apply:
+        file: pods-over-limit.yaml
+    - apply:
+        file: ../restrict-pod-count-per-node.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-pod-count
+          spec:
+            validationActions:
+            - Deny
+    - assert:
+        file: policy-ready.yaml
+    - sleep:
+        duration: 10s
+  - name: step-02
+    try:
+    # Regression: 11 Pods on minikube, but the new Pod targets another Node.
+    - apply:
+        file: pod-on-other-node.yaml
+    # A new Pod targeting minikube is still denied while the count is over
+    # the limit.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: pod-on-minikube-bad.yaml
+    # Pod controller autogeneration: the generated Deployment rule denies a
+    # Pod template targeting minikube, while other/unscheduled templates
+    # are not affected.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: deployment-on-minikube.yaml
+    - apply:
+        file: deployment-on-other-node.yaml
+    - apply:
+        file: deployment-unscheduled.yaml
+    # ReplicationController uses the legacy v1 controller shape; the generated
+    # rule must still enforce the limit.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: replicationcontroller-on-minikube.yaml
+  - name: step-03
+    try:
+    # Drop back to 9 Pods on minikube to test the exact boundary.
+    - script:
+        content: |
+          kubectl delete pod limit-pod-10 limit-pod-11 -n restrict-pod-count-ns --force --grace-period=0 --wait=true
+    - sleep:
+        duration: 2s
+    # Snapshot limitation: launch two real CREATE admissions concurrently
+    # while 9 Pods exist. Dry-run makes the result deterministic: neither
+    # request is persisted, so both observe the same count and pass. This
+    # exercises concurrent admission without asserting a flaky live race.
+    - script:
+        content: |
+          set -u
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          kubectl create --dry-run=server -f pod-race-a.yaml >"$tmpdir/a.log" 2>&1 &
+          pid_a=$!
+          kubectl create --dry-run=server -f pod-race-b.yaml >"$tmpdir/b.log" 2>&1 &
+          pid_b=$!
+          status=0
+          wait "$pid_a" || { status=1; cat "$tmpdir/a.log" >&2; }
+          wait "$pid_b" || { status=1; cat "$tmpdir/b.log" >&2; }
+          exit "$status"
+    # Regression: with 9 existing Pods, the tenth Pod on minikube is
+    # allowed.
+    - apply:
+        file: pod-on-minikube-good.yaml
+    # With 10 existing Pods, the eleventh Pod on minikube is denied.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: pod-on-minikube-bad.yaml
+    # Scheduler-binding limitation: an unscheduled Pod is allowed at the
+    # limit and may be bound to minikube later.
+    - apply:
+        file: pod-unscheduled.yaml

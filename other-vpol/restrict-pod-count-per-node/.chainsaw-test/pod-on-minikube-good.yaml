@@ -1,0 +1,13 @@
+# With 9 Pods already on `minikube`, this is the tenth and must be allowed.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp-pod-tenth
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause

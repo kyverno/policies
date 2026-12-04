@@ -1,0 +1,13 @@
+# With 10 Pods already on `minikube`, this eleventh Pod must be denied.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp-pod-eleventh
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause

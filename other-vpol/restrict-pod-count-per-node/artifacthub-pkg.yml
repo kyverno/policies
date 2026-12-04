@@ -1,0 +1,56 @@
+name: restrict-pod-count-per-node
+version: 1.0.0
+displayName: Restrict Pod Count per Node
+createdAt: "2026-11-06T13:53:45Z"
+description: >-
+  Sometimes Kubernetes Nodes may have a maximum number of Pods they can accommodate due to
+  resources outside CPU and memory such as licensing, or in some development cases. This
+  policy restricts the Pod count on a Node named `minikube` to be no more than 10.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/other-vpol/restrict-pod-count-per-node/restrict-pod-count-per-node.yaml
+  ```
+keywords:
+  - kyverno
+  - Sample
+  - ValidatingPolicy
+readme: |
+  Sometimes Kubernetes Nodes may have a maximum number of Pods they can accommodate due to
+  resources outside CPU and memory such as licensing, or in some development cases. This
+  policy restricts the Pod count on a Node named `minikube` to be no more than 10.
+
+  Only a Pod that is explicitly assigned to `minikube` is subject to the limit. A Pod
+  assigned to another Node is not affected. Pod controller autogeneration applies the
+  same check to Pod templates in Deployment, StatefulSet, DaemonSet, Job, CronJob,
+  ReplicaSet, and ReplicationController resources.
+
+  ## Limitations
+
+  This policy is an admission-time check, not a hard scheduler quota:
+
+  - A Pod without `spec.nodeName` is not assigned to any Node when the policy runs, so it
+    is allowed even when `minikube` is already at the limit. The scheduler may bind it to
+    `minikube` later.
+  - Two CREATE requests can both observe the same existing Pod count before either is
+    persisted, so both can be admitted and leave the Node above the limit. The policy does
+    not serialize creates or provide a hard quota.
+  - The count includes all existing Pods on `minikube`, including Pods that are
+    terminating.
+
+  ### Fine-grained PolicyException use
+
+  Enable PolicyException support in Kyverno, reference the `ValidatingPolicy` named
+  `restrict-pod-count` in `spec.policyRefs`, and narrow the exception with
+  `spec.matchConditions` using the exact request identity.
+  This policy uses a resource-scoped exception, so no `spec.images` or
+  `spec.allowedValues` entry is needed.
+  See the [tested example](https://github.com/kyverno/policies/blob/main/other-vpol/restrict-pod-count-per-node/.kyverno-test-exceptions/exceptions.yaml).
+  With PolicyException support disabled, or when no exception matches, the
+  policy keeps its normal enforcement behavior.
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: Sample
+  kyverno/subject: Pod
+  kyverno/kubernetesVersion: "1.30"
+digest: 3ec299ecb01a4d501536d16b3528ddef1b91cd5af500484d59dabc607fbba183

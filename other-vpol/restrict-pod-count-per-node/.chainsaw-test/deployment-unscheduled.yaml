@@ -1,0 +1,22 @@
+# A Deployment without a template nodeName is not tied to minikube at
+# admission time and is not limited by this policy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-deployment-unscheduled
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: myapp-deployment-unscheduled
+  template:
+    metadata:
+      labels:
+        app: myapp-deployment-unscheduled
+    spec:
+      containers:
+        - image: registry.k8s.io/pause:3.9
+          name: pause

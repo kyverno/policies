@@ -1,0 +1,23 @@
+# Pod controller autogeneration: ReplicationController uses the legacy v1
+# controller shape; the generated rule must still deny a minikube template
+# while the Node is over the limit.
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: myapp-rc-on-minikube
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  replicas: 0
+  selector:
+    app: myapp-rc-on-minikube
+  template:
+    metadata:
+      labels:
+        app: myapp-rc-on-minikube
+    spec:
+      nodeName: minikube
+      containers:
+        - image: registry.k8s.io/pause:3.9
+          name: pause
