@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dropall-addnetraw-bad
+spec:
+  automountServiceAccountToken: false
+  containers:
+  - name: drop-all-add-net-raw
+    image: ghcr.io/kyverno/test-busybox:1.35
+    securityContext:
+      capabilities:
+        drop:
+          - ALL
+        add:
+          - NET_RAW
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dropall-and-netraw-addnetraw-bad
+spec:
+  automountServiceAccountToken: false
+  containers:
+  - name: drop-both-add-net-raw
+    image: ghcr.io/kyverno/test-busybox:1.35
+    securityContext:
+      capabilities:
+        drop:
+          - ALL
+          - NET_RAW
+        add:
+          - NET_RAW
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dropall-addall-bad
+spec:
+  automountServiceAccountToken: false
+  containers:
+  - name: drop-all-add-all
+    image: ghcr.io/kyverno/test-busybox:1.35
+    securityContext:
+      capabilities:
+        drop:
+          - ALL
+        add:
+          - ALL
