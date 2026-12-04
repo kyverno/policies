@@ -1,0 +1,34 @@
+apiVersion: cli.kyverno.io/v1alpha1
+context: context.yaml
+kind: Test
+metadata:
+  name: only-trustworthy-registries-set-root
+policies:
+- ../only-trustworthy-registries-set-root.yaml
+resources:
+- good.yaml
+- bad.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: only-trustworthy-registries-set-root
+  resources:
+  - pod-with-untrusted-root-image
+  - pod-with-untrusted-user-root
+  - pod-with-untrusted-user-zero
+  - pod-with-untrusted-user-zero-zero
+  - pod-with-untrusted-user-root-root
+  - pod-with-untrusted-root-init-container
+  - pod-with-untrusted-root-sidecar
+  - pod-with-untrusted-root-ephemeral-container
+  result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: only-trustworthy-registries-set-root
+  resources:
+  - pod-with-trusted-registry
+  - pod-with-trusted-registry-explicit-root
+  - pod-with-numeric-non-root-user
+  - pod-with-named-non-root-user
+  - pod-with-compliant-init-sidecar-and-ephemeral
+  result: pass

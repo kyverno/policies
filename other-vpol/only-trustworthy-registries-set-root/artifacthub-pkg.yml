@@ -1,0 +1,23 @@
+name: only-trustworthy-registries-set-root-vpol
+version: 1.0.0
+displayName: Only Trustworthy Registries Set Root in ValidatingPolicy
+description: >-
+  Some containers must be built to run as root in order to function properly, but use of those images should be carefully restricted to prevent unneeded privileges. This policy blocks any image that runs as root if it does not come from a trustworthy registry, `ghcr.io` in this case.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/other-vpol/only-trustworthy-registries-set-root/only-trustworthy-registries-set-root.yaml
+  ```
+keywords:
+  - kyverno
+  - Other
+  - ValidatingPolicy
+readme: |
+  Some containers must be built to run as root in order to function properly, but use of those images should be carefully restricted to prevent unneeded privileges. This policy blocks any image that runs as root if it does not come from a trustworthy registry, `ghcr.io` in this case.
+
+  Refer to the documentation and policy for more information.
+annotations:
+  kyverno/category: "Other, EKS Best Practices"
+  kyverno/kubernetesVersion: "1.30"
+  kyverno/subject: "Pod"
+digest: 40cea84fdb2cc82dc70e529f9411a427b34a062200c4f37c3d3788a31ab6cb1d
+createdAt: "2026-11-30T00:00:00Z"
