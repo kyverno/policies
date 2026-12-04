@@ -1,6 +1,16 @@
 apiVersion: v1
 kind: Pod
 metadata:
+  name: exception-probes
+  namespace: default
+spec:
+  containers:
+  - name: app
+    image: registry.k8s.io/goproxy:0.1
+---
+apiVersion: v1
+kind: Pod
+metadata:
   name: goodpod01
   labels:
     app: myapp
@@ -108,3 +118,214 @@ spec:
       periodSeconds: 10
   - name: nginx
     image: nginx:latest
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: goodcronjob01
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: app
+            image: ghcr.io/kyverno/test-busybox:1.35
+            readinessProbe:
+              exec:
+                command: ["true"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: badcronjob01
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: app
+            image: ghcr.io/kyverno/test-busybox:1.35
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: exception-cronjob
+  namespace: default
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: exempt
+            image: ghcr.io/kyverno/probe-exception:1
+          - name: app
+            image: ghcr.io/kyverno/test-busybox:1.35
+            livenessProbe:
+              exec:
+                command: ["true"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: exception-cronjob-mixed
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: exempt
+            image: ghcr.io/kyverno/probe-exception:1
+          - name: app
+            image: ghcr.io/kyverno/test-busybox:1.35
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gooddeploy01
+spec:
+  selector:
+    matchLabels:
+      app: gooddeploy01
+  template:
+    metadata:
+      labels:
+        app: gooddeploy01
+    spec:
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.35
+        readinessProbe:
+          exec:
+            command: ["true"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: baddeploy01
+spec:
+  selector:
+    matchLabels:
+      app: baddeploy01
+  template:
+    metadata:
+      labels:
+        app: baddeploy01
+    spec:
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.35
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: baddeploy-init01
+spec:
+  selector:
+    matchLabels:
+      app: baddeploy-init01
+  template:
+    metadata:
+      labels:
+        app: baddeploy-init01
+    spec:
+      initContainers:
+      - name: init
+        image: ghcr.io/kyverno/test-busybox:1.35
+        restartPolicy: Always
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.35
+        livenessProbe:
+          exec:
+            command: ["true"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod05
+  labels:
+    app: myapp
+spec:
+  initContainers:
+  - name: init-setup
+    image: registry.k8s.io/goproxy:0.1
+    command: ["sh", "-c", "echo setup"]
+  containers:
+  - name: goproxy
+    image: registry.k8s.io/goproxy:0.1
+    readinessProbe:
+      tcpSocket:
+        port: 8080
+      periodSeconds: 10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod03
+  labels:
+    app: myapp
+spec:
+  initContainers:
+  - name: sidecar
+    image: registry.k8s.io/goproxy:0.1
+    restartPolicy: Always
+  containers:
+  - name: goproxy
+    image: registry.k8s.io/goproxy:0.1
+    readinessProbe:
+      tcpSocket:
+        port: 8080
+      periodSeconds: 10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod06
+  labels:
+    app: myapp
+spec:
+  containers:
+  - name: goproxy
+    image: registry.k8s.io/goproxy:0.1
+    readinessProbe:
+      tcpSocket:
+        port: 8080
+      periodSeconds: 10
+  ephemeralContainers:
+  - name: debugger
+    image: busybox:1.36
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod07
+  labels:
+    app: myapp
+spec:
+  initContainers:
+  - name: sidecar
+    image: registry.k8s.io/goproxy:0.1
+    restartPolicy: Always
+    startupProbe:
+      tcpSocket:
+        port: 9090
+      periodSeconds: 10
+  containers:
+  - name: goproxy
+    image: registry.k8s.io/goproxy:0.1
+    readinessProbe:
+      tcpSocket:
+        port: 8080
+      periodSeconds: 10

@@ -5,14 +5,15 @@ metadata:
   annotations:
     policies.kyverno.io/title: Disallow empty Ingress host in VPOL
     policies.kyverno.io/category: Best Practices in VPOL
-    policies.kyverno.io/minversion: 1.17.0
+    policies.kyverno.io/minversion: 1.19.1
     kyverno.io/kubernetes-version: "1.30"
     policies.kyverno.io/severity: medium
     policies.kyverno.io/subject: Ingress
     policies.kyverno.io/description: >-
       An ingress resource needs to define an actual host name
-      in order to be valid. This policy ensures that there is a
-      hostname for each rule defined.
+      in order to be valid. This policy fails an Ingress when the
+      number of rules with a non-empty host differs from the number
+      of rules with an http block. An empty host is not counted.
 spec:
   validationActions: [Audit]
   evaluation:
@@ -24,8 +25,13 @@ spec:
         apiVersions: ["v1"]
         operations:  ["CREATE", "UPDATE"]
         resources:   ["ingresses"]
+  variables:
+    - name: rules
+      expression: "object.spec.?rules.orValue([])"
   validations:
             - expression: >-
-                object.spec.?rules.orValue([]).all(rule, has(rule.host) && has(rule.http))
+                'ingress-host' in exceptions.allowedValues ||
+                size(variables.rules.filter(rule, rule.?host.orValue('') != '')) ==
+                size(variables.rules.filter(rule, has(rule.http)))
               message: "The Ingress host name must be defined, not empty."
         

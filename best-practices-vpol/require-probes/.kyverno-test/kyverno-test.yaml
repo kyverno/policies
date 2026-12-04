@@ -6,12 +6,19 @@ policies:
 - ../require-probes.yaml
 resources:
 - resource.yaml
+exceptions:
+- exceptions.yaml
 results:
 - kind: Pod
   policy: require-pod-probes
   resources:
   - badpod01
+  result: fail
+- kind: Pod
+  policy: require-pod-probes
+  resources:
   - badpod02
+  - badpod03
   result: fail
 - kind: Pod
   policy: require-pod-probes
@@ -20,4 +27,35 @@ results:
   - goodpod02
   - goodpod03
   - goodpod04
+  - goodpod05
+  - goodpod06
+  - goodpod07
   result: pass
+- kind: Pod
+  policy: require-pod-probes
+  resources:
+  - exception-probes
+  result: pass
+- kind: CronJob
+  policy: require-pod-probes
+  resources:
+  - goodcronjob01
+  - exception-cronjob
+  result: pass
+- kind: CronJob
+  policy: require-pod-probes
+  resources:
+  - badcronjob01
+  - exception-cronjob-mixed
+  result: fail
+- kind: Deployment
+  policy: require-pod-probes
+  resources:
+  - gooddeploy01
+  result: pass
+- kind: Deployment
+  policy: require-pod-probes
+  resources:
+  - baddeploy01
+  - baddeploy-init01
+  result: fail

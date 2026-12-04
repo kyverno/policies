@@ -6,13 +6,30 @@ policies:
 - ../require-pod-requests-limits.yaml
 resources:
 - resource.yaml
+exceptions:
+- exceptions.yaml
 results:
 - kind: Pod
   policy: require-requests-limits
   resources:
   - badpod01
-  - badpod02
+  result: fail
+- kind: Pod
+  policy: require-requests-limits
+  resources:
   - badpod03
+  result: fail
+  isValidatingPolicy: true
+- kind: Pod
+  policy: require-requests-limits
+  resources:
+  - badpod02
+  result: fail
+  isValidatingPolicy: true
+- kind: Pod
+  policy: require-requests-limits
+  resources:
+  - init-missing-requests
   result: fail
   isValidatingPolicy: true
 - kind: Pod
@@ -20,5 +37,24 @@ results:
   resources:
   - goodpod01
   - goodpod02
+  - ephemeral-without-resources
+  result: pass
+  isValidatingPolicy: true
+- kind: Deployment
+  policy: require-requests-limits
+  resources:
+  - autogen-missing-limit
+  result: fail
+  isValidatingPolicy: true
+- kind: CronJob
+  policy: require-requests-limits
+  resources:
+  - autogen-init-missing-requests
+  result: fail
+  isValidatingPolicy: true
+- kind: Pod
+  policy: require-requests-limits
+  resources:
+  - exception-requests-limits
   result: pass
   isValidatingPolicy: true

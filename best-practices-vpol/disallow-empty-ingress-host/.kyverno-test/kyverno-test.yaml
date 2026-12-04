@@ -6,17 +6,27 @@ policies:
 - ../disallow-empty-ingress-host.yaml
 resources:
 - resource.yaml
+exceptions:
+- exceptions.yaml
 results:
 - kind: Ingress
   isValidatingPolicy: true
   policy: disallow-empty-ingress-host
   resources:
   - minimal-ingress
+  - empty-host
+  - host-only-ingress
   result: fail
 - kind: Ingress
   isValidatingPolicy: true
   policy: disallow-empty-ingress-host
   resources:
-  - ingress-wildcard-host
+  - exception-empty-host
   result: pass
-
+- kind: Ingress
+  isValidatingPolicy: true
+  policy: disallow-empty-ingress-host
+  resources:
+  - ingress-wildcard-host
+  - mixed-host-and-http-rules
+  result: pass
