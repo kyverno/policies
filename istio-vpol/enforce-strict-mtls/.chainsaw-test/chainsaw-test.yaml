@@ -11,6 +11,8 @@ spec:
             file: crd-assert.yaml
         - apply:
             file: rbac.yaml
+        - apply:
+            file: pa-background.yaml
 
     - name: install-audit-policy
       try:
@@ -29,13 +31,17 @@ spec:
                     enabled: true
         - assert:
             file: policy-ready.yaml
+        - assert:
+            file: background-report.yaml
 
-    - name: audit-allows-an-invalid-create
+    - name: audit-allows-and-reports-an-invalid-create
       try:
         - apply:
             file: pa-audit.yaml
         - assert:
             file: pa-audit.yaml
+        - assert:
+            file: audit-report.yaml
 
     - name: enable-deny-for-admission-checks
       try:
