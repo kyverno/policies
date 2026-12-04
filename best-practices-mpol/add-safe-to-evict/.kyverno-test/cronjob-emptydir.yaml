@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cronjob-emptydir
+  namespace: default
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: mycron
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: app
+              image: busybox
+          volumes:
+            - name: cache
+              emptyDir: {}
