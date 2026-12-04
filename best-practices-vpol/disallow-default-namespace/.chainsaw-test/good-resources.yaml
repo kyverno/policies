@@ -96,3 +96,65 @@ spec:
         - "sleep"
         - "3000"
 
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: good-replicaset
+  namespace: not-default-ns
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: busybox
+  template:
+    metadata:
+      labels:
+        app: busybox
+    spec:
+      containers:
+      - image: ghcr.io/kyverno/test-busybox:1.35
+        name: busybox
+        command:
+        - "sleep"
+        - "3000"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: good-cronjob
+  namespace: not-default-ns
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - image: ghcr.io/kyverno/test-busybox:1.35
+            name: busybox
+            command:
+            - "sleep"
+            - "3000"
+          restartPolicy: OnFailure
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: good-replicationcontroller
+  namespace: not-default-ns
+spec:
+  replicas: 1
+  selector:
+    app: busybox
+  template:
+    metadata:
+      labels:
+        app: busybox
+    spec:
+      containers:
+      - image: ghcr.io/kyverno/test-busybox:1.35
+        name: busybox
+        command:
+        - "sleep"
+        - "3000"

@@ -240,7 +240,7 @@
         "best-practices-vpol/disallow-default-namespace/disallow-default-namespace.yaml"
       ],
       "desiredKind": "ValidatingPolicy",
-      "reason": "Target uses namespaceObject to reject default for Pods and auto-generated controllers; existing CLI tests verify Pod and Deployment behavior. However legacy disables autogen and explicitly limits controllers to DaemonSet/Deployment/Job/StatefulSet, while target leaves default autogeneration enabled, additionally covering ReplicaSet/ReplicationController/CronJob. Set the matching controller list to preserve admission scope. Target original apiVersion(s): best-practices-vpol/disallow-default-namespace/disallow-default-namespace.yaml (policies.kyverno.io/v1alpha1)."
+      "reason": "Target disables autogen and rejects default via top-level object.metadata.namespace for Pods and DaemonSet/Deployment/Job/StatefulSet, like legacy, and evaluates offline without namespaceObject. It additionally covers ReplicaSet/ReplicationController/CronJob, which the previous target already did through default autogeneration; kept to avoid dropping existing checks. Target original apiVersion(s): best-practices-vpol/disallow-default-namespace/disallow-default-namespace.yaml (policies.kyverno.io/v1alpha1)."
     },
     {
       "path": "best-practices-cel/disallow-empty-ingress-host/disallow-empty-ingress-host.yaml",
@@ -518,7 +518,7 @@
         "best-practices-vpol/disallow-default-namespace/disallow-default-namespace.yaml"
       ],
       "desiredKind": "ValidatingPolicy",
-      "reason": "Target uses namespaceObject to reject default for Pods and auto-generated controllers; existing CLI tests verify Pod and Deployment behavior. However legacy disables autogen and explicitly limits controllers to DaemonSet/Deployment/Job/StatefulSet, while target leaves default autogeneration enabled, additionally covering ReplicaSet/ReplicationController/CronJob. Set the matching controller list to preserve admission scope. Target original apiVersion(s): best-practices-vpol/disallow-default-namespace/disallow-default-namespace.yaml (policies.kyverno.io/v1alpha1)."
+      "reason": "Target disables autogen and rejects default via top-level object.metadata.namespace for Pods and DaemonSet/Deployment/Job/StatefulSet, like legacy, and evaluates offline without namespaceObject. It additionally covers ReplicaSet/ReplicationController/CronJob, which the previous target already did through default autogeneration; kept to avoid dropping existing checks. Target original apiVersion(s): best-practices-vpol/disallow-default-namespace/disallow-default-namespace.yaml (policies.kyverno.io/v1alpha1)."
     },
     {
       "path": "best-practices/disallow-empty-ingress-host/disallow-empty-ingress-host.yaml",
