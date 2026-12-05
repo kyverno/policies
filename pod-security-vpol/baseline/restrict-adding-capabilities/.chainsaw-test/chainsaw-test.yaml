@@ -60,3 +60,37 @@ spec:
         - check:
             (contains($error, 'Policy restrict-adding-capabilities failed')): true
         file: podcontroller-bad.yaml
+  - name: step-03-ephemeralcontainers
+    try:
+    - script:
+        content: |
+          set -eu
+          kubectl apply -f - <<'YAML'
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: restrict-adding-capabilities-ephemeral-live
+            namespace: default
+          spec:
+            containers:
+            - name: app
+              image: ghcr.io/kyverno/test-busybox:1.35
+              command: ["sleep", "3600"]
+          YAML
+          kubectl wait --for=jsonpath='{.status.phase}'=Running pod/restrict-adding-capabilities-ephemeral-live --timeout=120s
+          cat >/tmp/denied.json <<'JSON'
+          {"spec":{"ephemeralContainers":[{"name":"debug","image":"ghcr.io/kyverno/test-busybox:1.35","command":["sleep","60"],"securityContext":{"capabilities":{"add":["SYS_PTRACE"]}}}]}}
+          JSON
+          set +e
+          output=$(kubectl -n default patch pod restrict-adding-capabilities-ephemeral-live --subresource=ephemeralcontainers --type=merge --patch-file=/tmp/denied.json 2>&1)
+          code=$?
+          set -e
+          test "$code" -ne 0
+          printf '%s' "$output" | grep -F "Any capabilities added other than NET_BIND_SERVICE or CAP_CHOWN are disallowed"
+          cat >/tmp/allowed.json <<'JSON'
+          {"spec":{"ephemeralContainers":[{"name":"debug-allowed","image":"ghcr.io/kyverno/test-busybox:1.35","command":["sleep","60"],"securityContext":{"capabilities":{"add":["NET_BIND_SERVICE","CAP_CHOWN"]}}}]}}
+          JSON
+          kubectl -n default patch pod restrict-adding-capabilities-ephemeral-live --subresource=ephemeralcontainers --type=merge --patch-file=/tmp/allowed.json
+    finally:
+    - script:
+        content: kubectl -n default delete pod restrict-adding-capabilities-ephemeral-live --ignore-not-found --wait=false
