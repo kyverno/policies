@@ -1,0 +1,33 @@
+name: require-aws-node-irsa-vpol
+version: 1.0.0
+displayName: Require aws-node DaemonSet use IRSA in ValidatingPolicy
+createdAt: "2026-11-15T08:35:00Z"
+description: >-
+  According to EKS best practices, the `aws-node` DaemonSet is configured to use a role assigned to the EC2 instances to assign IPs to Pods. This role includes several AWS managed policies that effectively allow all Pods running on a Node to attach/detach ENIs, assign/unassign IP addresses, or pull images from ECR. Since this presents a risk to your cluster, it is recommended that you update the `aws-node` DaemonSet to use IRSA. This policy ensures that the `aws-node` DaemonSet running in the `kube-system` Namespace is not still using the `aws-node` ServiceAccount. Requires Kyverno >= 1.17.0 and removing `kube-system` from both `resourceFilters` and the webhook `namespaceSelector`.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/other-vpol/require-aws-node-irsa/require-aws-node-irsa.yaml
+  ```
+keywords:
+  - kyverno
+  - AWS
+  - Other
+  - ValidatingPolicy
+readme: |
+  According to EKS best practices, the `aws-node` DaemonSet is configured to use a role assigned to the EC2 instances to assign IPs to Pods. This role includes several AWS managed policies that effectively allow all Pods running on a Node to attach/detach ENIs, assign/unassign IP addresses, or pull images from ECR. Since this presents a risk to your cluster, it is recommended that you update the `aws-node` DaemonSet to use IRSA. This policy ensures that the `aws-node` DaemonSet running in the `kube-system` Namespace is not still using the `aws-node` ServiceAccount.
+
+  ### Prerequisites
+
+  - **Minimum Kyverno version:** `1.17.0` (`policies.kyverno.io/v1` `ValidatingPolicy` requires Kyverno >= 1.17).
+  - **Enable `kube-system` evaluation:** Stock Kyverno excludes the `kube-system` Namespace in two places in the `kyverno` ConfigMap (in the `kyverno` Namespace) and its generated webhook configurations:
+    1. `data.resourceFilters` (contains `[*/*,kube-system,*]`).
+    2. `data.webhooks` `namespaceSelector` (excludes `kubernetes.io/metadata.name` `NotIn` `["kube-system"]`, which is propagated to Kyverno's webhook `namespaceSelector`).
+
+    Both exclusions must be removed before this policy can take effect on `kube-system/aws-node`.
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "Other in Vpol"
+  kyverno/kubernetesVersion: "1.30"
+  kyverno/subject: "DaemonSet"
+digest: e3a4fa0766b9503ce1c5b27349238c26357d8474755c5b5b84a6bf6367bdb898
