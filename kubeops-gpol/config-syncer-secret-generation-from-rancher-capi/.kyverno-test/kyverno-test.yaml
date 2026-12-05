@@ -16,6 +16,13 @@ results:
   resources:
   - kubeops-cluster-ns/rancher-cluster
   result: pass
+- generatedResource: generatedResource-no-ca.yaml
+  isGeneratingPolicy: true
+  kind: Cluster
+  policy: config-syncer-secret-generation-from-rancher-capi
+  resources:
+  - kubeops-cluster-ns-no-ca/rancher-cluster-no-ca
+  result: pass
 - isGeneratingPolicy: true
   kind: Cluster
   policy: config-syncer-secret-generation-from-rancher-capi
