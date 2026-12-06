@@ -18,3 +18,19 @@ spec:
     - name: vol2
       hostPath:
         path: /mnt/data2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: skip-pod-sizelimit
+spec:
+  containers:
+    - image: gcr.io/hello-world:1.0
+      name: test
+      volumeMounts:
+        - mountPath: /cache/data
+          name: vol
+  volumes:
+    - name: vol
+      emptyDir:
+        sizeLimit: 100Mi

@@ -16,6 +16,7 @@ results:
   policy: require-emptydir-requests-and-limits
   resources:
   - fail-pod
+  - fail-pod-no-resources
   - exception-emptydir-wrong-token
   - exception-emptydir-sibling-name
   - exception-emptydir-sibling-volume
@@ -27,6 +28,7 @@ results:
   - pass-pod-01
   - pass-pod-02
   - exception-emptydir
+  - skip-pod-sizelimit
   result: pass
 - isValidatingPolicy: true
   kind: Pod
