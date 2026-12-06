@@ -47,4 +47,18 @@ spec:
     resources:
       requests:
         cpu: 10m
-
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad03
+spec:
+  initContainers:
+  - name: init1
+    image: busybox:1.35
+    resources:
+      limits:
+        cpu: 10m
+  containers:
+  - name: webserver1
+    image: busybox:1.35
