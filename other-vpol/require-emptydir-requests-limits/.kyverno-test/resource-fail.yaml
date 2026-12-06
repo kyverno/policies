@@ -17,6 +17,21 @@ spec:
 apiVersion: v1
 kind: Pod
 metadata:
+  name: fail-pod-no-resources
+spec:
+  containers:
+    - image: gcr.io/hello-world:1.0
+      name: test
+      volumeMounts:
+        - mountPath: /cache/data
+          name: vol
+  volumes:
+    - name: vol
+      emptyDir: {}
+---
+apiVersion: v1
+kind: Pod
+metadata:
   name: exception-emptydir
 spec:
   containers:
