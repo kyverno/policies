@@ -65,3 +65,18 @@ spec:
         imagePullPolicy: "Always"
         ports:
         - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp-pod-3
+  labels:
+    app: myapp-3
+spec:
+  initContainers:
+  - name: init
+    image: busybox:latest
+    imagePullPolicy: "IfNotPresent"
+  containers:
+  - name: nginx
+    image: nginx:1.27

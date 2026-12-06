@@ -26,4 +26,19 @@ spec:
     resources:
       limits:
         cpu: 10m
-
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad03
+spec:
+  initContainers:
+  - name: init1
+    image: ghcr.io/kyverno/test-busybox:1.35
+    command: ["sh", "-c", "true"]
+    resources:
+      limits:
+        cpu: 10m
+  containers:
+  - name: webserver1
+    image: ghcr.io/kyverno/test-busybox:1.35
