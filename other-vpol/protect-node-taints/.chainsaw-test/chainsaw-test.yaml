@@ -13,7 +13,7 @@ spec:
           kubectl patch configmap kyverno -n kyverno --type=merge --patch-file=node-resource-filters-before.json
           rm -f node-resource-filters-before.json node-resource-filters-test.json
         fi
-        kubectl delete clusterrolebinding nodetaint-binding --ignore-not-found
+        kubectl delete clusterrolebinding nodetaint-binding nodetaint-editor-binding nodetaint-platform-admin-binding --ignore-not-found
         kubectl delete clusterrole nodetaint-role --ignore-not-found
         kubectl delete serviceaccount nodetaintuser -n default --ignore-not-found
   steps:
@@ -43,27 +43,41 @@ spec:
     try:
     - script:
         content: |
-          kubectl create serviceaccount nodetaintuser -n default || true
+          set -eu
+          kubectl create serviceaccount nodetaintuser -n default --dry-run=client -o yaml | kubectl apply -f -
           kubectl create clusterrole nodetaint-role \
-            --verb=get,patch --resource=nodes || true
+            --verb=get,patch --resource=nodes --dry-run=client -o yaml | kubectl apply -f -
           kubectl create clusterrolebinding nodetaint-binding \
             --clusterrole=nodetaint-role \
-            --serviceaccount=default:nodetaintuser || true
+            --serviceaccount=default:nodetaintuser --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create clusterrolebinding nodetaint-editor-binding \
+            --clusterrole=nodetaint-role \
+            --group=not-cluster-admin --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create clusterrolebinding nodetaint-platform-admin-binding \
+            --clusterrole=cluster-admin \
+            --group=platform-ops --dry-run=client -o yaml | kubectl apply -f -
   - name: step-03-verify-deny
     try:
     - script:
         content: |
+          set -eu
           NODE=$(kubectl get nodes --no-headers | awk 'NR==1{print $1}')
-          TOKEN=$(kubectl create token nodetaintuser -n default)
-          if kubectl --token=$TOKEN taint nodes "$NODE" test=val:NoSchedule; then
-            echo "ERROR: taint should have been denied"
+          if kubectl --as=system:serviceaccount:default:nodetaintuser taint nodes "$NODE" test=val:NoSchedule; then
+            echo "ERROR: taint by nodetaintuser should have been denied"
+            exit 1
+          fi
+          if kubectl --as=nodetaint-editor --as-group=not-cluster-admin taint nodes "$NODE" test=val:NoSchedule; then
+            echo "ERROR: taint by user in not-cluster-admin group should have been denied"
             exit 1
           fi
   - name: step-04-verify-allow
     try:
     - script:
         content: |
+          set -eu
           NODE=$(kubectl get nodes --no-headers | awk 'NR==1{print $1}')
+          kubectl --as=platform-admin --as-group=platform-ops taint nodes "$NODE" test=val:NoSchedule --overwrite
+          kubectl --as=platform-admin --as-group=platform-ops taint nodes "$NODE" test-
           kubectl taint nodes "$NODE" test=val:NoSchedule --overwrite
           kubectl taint nodes "$NODE" test-
   - name: step-05-restore-filters
@@ -75,6 +89,6 @@ spec:
             kubectl patch configmap kyverno -n kyverno --type=merge --patch-file=node-resource-filters-before.json
             rm -f node-resource-filters-before.json node-resource-filters-test.json
           fi
-          kubectl delete clusterrolebinding nodetaint-binding --ignore-not-found
+          kubectl delete clusterrolebinding nodetaint-binding nodetaint-editor-binding nodetaint-platform-admin-binding --ignore-not-found
           kubectl delete clusterrole nodetaint-role --ignore-not-found
           kubectl delete serviceaccount nodetaintuser -n default --ignore-not-found
