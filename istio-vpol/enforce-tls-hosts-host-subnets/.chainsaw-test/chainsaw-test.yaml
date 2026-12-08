@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: enforce-tls-hosts-host-subnets
+spec:
+  steps:
+    - name: prepare-custom-resource
+      try:
+        - assert:
+            file: crd-assert.yaml
+        - apply:
+            file: rbac.yaml
+        - apply:
+            file: dr-background.yaml
+
+    - name: report-an-existing-violation
+      try:
+        - apply:
+            file: ../enforce-tls-hosts-host-subnets.yaml
+        - assert:
+            file: policy-ready.yaml
+        - assert:
+            file: background-report.yaml
+
+    - name: audit-allows-and-reports-an-invalid-create
+      try:
+        - apply:
+            file: dr-audit.yaml
+        - assert:
+            file: dr-audit.yaml
+        - assert:
+            file: audit-report.yaml
+
+    - name: enable-deny-for-admission-checks
+      try:
+        - patch:
+            resource:
+              apiVersion: policies.kyverno.io/v1
+              kind: ValidatingPolicy
+              metadata:
+                name: enforce-tls-hosts-host-subnets
+              spec:
+                validationActions: [Deny]
+        - assert:
+            file: policy-ready.yaml
+        - sleep:
+            duration: 10s
+
+    - name: allow-valid-creates
+      try:
+        - apply:
+            file: dr-good.yaml
+
+    - name: deny-invalid-creates
+      try:
+        - apply:
+            file: dr-bad.yaml
+            expect:
+              - check:
+                  (contains($error, 'Policy enforce-tls-hosts-host-subnets failed')): true
+
+    - name: deny-an-update-that-disables-tls
+      try:
+        - patch:
+            resource:
+              apiVersion: networking.istio.io/v1alpha3
+              kind: DestinationRule
+              metadata:
+                name: good-dr02
+              spec:
+                trafficPolicy:
+                  tls:
+                    mode: DISABLE
+            expect:
+              - check:
+                  (contains($error, 'Policy enforce-tls-hosts-host-subnets failed')): true
+        - assert:
+            resource:
+              apiVersion: networking.istio.io/v1alpha3
+              kind: DestinationRule
+              metadata:
+                name: good-dr02
+              spec:
+                trafficPolicy:
+                  tls:
+                    mode: SIMPLE
+
+    - name: allow-an-update-that-keeps-tls-enabled
+      try:
+        - patch:
+            resource:
+              apiVersion: networking.istio.io/v1alpha3
+              kind: DestinationRule
+              metadata:
+                name: good-dr02
+              spec:
+                trafficPolicy:
+                  tls:
+                    mode: ISTIO_MUTUAL
+        - assert:
+            resource:
+              apiVersion: networking.istio.io/v1alpha3
+              kind: DestinationRule
+              metadata:
+                name: good-dr02
+              spec:
+                trafficPolicy:
+                  tls:
+                    mode: ISTIO_MUTUAL

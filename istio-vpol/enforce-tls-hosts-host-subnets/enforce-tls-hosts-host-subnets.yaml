@@ -1,0 +1,29 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: enforce-tls-hosts-host-subnets
+  annotations:
+    policies.kyverno.io/title: Enforce Istio TLS on Hosts and Host Subnets in ValidatingPolicy
+    policies.kyverno.io/category: Istio in ValidatingPolicy
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kubernetes-version: "1.30+"
+    policies.kyverno.io/subject: DestinationRule
+    policies.kyverno.io/description: >-
+      Reports Istio DestinationRules that explicitly disable TLS in the
+      top-level traffic policy. An omitted TLS mode is allowed.
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["networking.istio.io"]
+        apiVersions: ["v1", "v1beta1", "v1alpha3"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["destinationrules"]
+  validations:
+    - expression: >-
+        object.?spec.?trafficPolicy.?tls.?mode.orValue('') != 'DISABLE'
+      message: "DestinationRule spec.trafficPolicy.tls.mode must not be DISABLE."
