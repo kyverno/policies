@@ -31,6 +31,8 @@ spec:
   validations:
     - expression: >-
         object.?rules.orValue([]) == null || !object.?rules.orValue([]).exists(rule,
-        '*' in rule.?verbs.orValue([]) && rule.?resources.orValue([]).exists(resource,
-        !(has(exceptions.allowedValues) && resource + ':*' in exceptions.allowedValues)))
+        '*' in rule.?verbs.orValue([]) &&
+        (size(rule.?nonResourceURLs.orValue([])) > 0 ||
+        rule.?resources.orValue([]).exists(resource,
+        !(has(exceptions.allowedValues) && resource + ':*' in exceptions.allowedValues))))
       message: "Use of a wildcard ('*') in any verbs is forbidden."
