@@ -32,6 +32,8 @@ spec:
       operations: ["UPDATE"]
       resources: ["configmaps"]
   matchConditions:
+  - name: is-resource-update
+    expression: "has(request.oldObject.metadata)"
   - name: watched-configmap
     expression: "has(object.metadata.labels) && 'kyverno.io/watch' in object.metadata.labels && object.metadata.labels['kyverno.io/watch'] == 'true'"
   variables:

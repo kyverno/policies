@@ -35,6 +35,8 @@ spec:
       operations: ["UPDATE"]
       resources: ["secrets"]
   matchConditions:
+  - name: is-resource-update
+    expression: "has(request.oldObject.metadata)"
   - name: watched-secret
     expression: "has(object.metadata.labels) && 'kyverno.io/watch' in object.metadata.labels && object.metadata.labels['kyverno.io/watch'] == 'true'"
   variables:
