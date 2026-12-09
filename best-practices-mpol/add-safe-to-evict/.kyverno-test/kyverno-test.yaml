@@ -1,4 +1,6 @@
 apiVersion: cli.kyverno.io/v1alpha1
+exceptions:
+- exceptions.yaml
 kind: Test
 metadata:
   name: add-safe-to-evict
@@ -9,52 +11,80 @@ resources:
 - exception-resource.yaml
 - exception-sibling-resource.yaml
 - exception-wrong-namespace-resource.yaml
-exceptions:
-- exceptions.yaml
+- ../.chainsaw-test/deployment-emptydir.yaml
+- ../.chainsaw-test/deployment-no-volumes.yaml
+- cronjob-emptydir.yaml
+- cronjob-existing-annotation.yaml
 results:
-- kind: Pod
-  patchedResources: myapp-pod03-patched.yaml
+- isMutatingPolicy: true
+  kind: CronJob
+  patchedResources: cronjob-emptydir-patched.yaml
   policy: add-safe-to-evict
   resources:
-  - myapp-pod03
+  - cronjob-emptydir
   result: pass
-  isMUtatingPolicy: true
-- kind: Pod
+- isMutatingPolicy: true
+  kind: Deployment
+  patchedResources: ../.chainsaw-test/deployment-emptydir-patched.yaml
   policy: add-safe-to-evict
   resources:
-  - myapp-pod01
-  result: skip
-  isMUtatingPolicy: true
-- kind: Pod
-  patchedResources: myapp-pod04-patched.yaml
-  policy: add-safe-to-evict
-  resources:
-  - myapp-pod04
+  - deploy-emptydir
   result: pass
-  isMUtatingPolicy: true
-- kind: Pod
-  policy: add-safe-to-evict
-  resources:
-  - myapp-pod02
-  result: skip
-  isMUtatingPolicy: true
-- kind: Pod
-  policy: add-safe-to-evict
-  resources:
-  - default/myapp-cli-exception-pod
-  result: skip
-  isMUtatingPolicy: true
-- kind: Pod
+- isMutatingPolicy: true
+  kind: Pod
   patchedResources: exception-sibling-patched.yaml
   policy: add-safe-to-evict
   resources:
   - myapp-cli-sibling
   result: pass
-  isMUtatingPolicy: true
-- kind: Pod
+- isMutatingPolicy: true
+  kind: Pod
+  patchedResources: myapp-pod03-patched.yaml
+  policy: add-safe-to-evict
+  resources:
+  - myapp-pod03
+  result: pass
+- isMutatingPolicy: true
+  kind: Pod
+  patchedResources: myapp-pod04-patched.yaml
+  policy: add-safe-to-evict
+  resources:
+  - myapp-pod04
+  result: pass
+- isMutatingPolicy: true
+  kind: Pod
   patchedResources: exception-wrong-namespace-patched.yaml
   policy: add-safe-to-evict
   resources:
   - other/myapp-cli-exception-pod
   result: pass
-  isMUtatingPolicy: true
+- isMutatingPolicy: true
+  kind: CronJob
+  policy: add-safe-to-evict
+  resources:
+  - cronjob-existing-annotation
+  result: skip
+- isMutatingPolicy: true
+  kind: Deployment
+  policy: add-safe-to-evict
+  resources:
+  - deploy-no-volumes
+  result: skip
+- isMutatingPolicy: true
+  kind: Pod
+  policy: add-safe-to-evict
+  resources:
+  - default/myapp-cli-exception-pod
+  result: skip
+- isMutatingPolicy: true
+  kind: Pod
+  policy: add-safe-to-evict
+  resources:
+  - myapp-pod01
+  result: skip
+- isMutatingPolicy: true
+  kind: Pod
+  policy: add-safe-to-evict
+  resources:
+  - myapp-pod02
+  result: skip

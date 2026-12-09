@@ -1,0 +1,24 @@
+name: generate-flux-multi-tenant-resources-gpol
+version: 1.0.0
+displayName: Generate Flux Multi-Tenant Resources in CEL expressions
+description: >-
+  This policy generates a ServiceAccount and RoleBinding when a new or existing Namespace is labeled with toolkit.fluxcd.io/tenant.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/flux-gpol/generate-flux-multi-tenant-resources/rbac.yaml
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/flux-gpol/generate-flux-multi-tenant-resources/generate-flux-multi-tenant-resources.yaml
+  ```
+keywords:
+  - kyverno
+  - Flux
+  - CEL Expressions
+readme: |
+  This policy generates a ServiceAccount and RoleBinding when a new or existing Namespace is labeled with toolkit.fluxcd.io/tenant.
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "Flux in CEL"
+  kyverno/kubernetesVersion: "1.34-1.35"
+  kyverno/subject: "ServiceAccount, RoleBinding"
+digest: 8f2e14dc40f36d4c2b44a94c6901fae649e9411a2c998820ec5cf3a5d65a7a98
+createdAt: "2026-11-05T11:00:00Z"
