@@ -1,0 +1,14 @@
+# The incoming Pod nodeName is not checked: over the limit, every CREATE
+# is denied, including a Pod assigned to another Node.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp-pod-other-node
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: other-node
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause

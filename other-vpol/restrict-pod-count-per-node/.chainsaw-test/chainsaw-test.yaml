@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: restrict-pod-count-per-node
+spec:
+  # Disable templating because it can cause issues with ValidatingPolicy.
+  template: false
+  steps:
+  - name: step-01
+    try:
+    # Clean up leftovers from a previous failed run before installing the policy.
+    - script:
+        content: |
+          kubectl delete validatingpolicy restrict-pod-count --ignore-not-found
+          kubectl delete namespace restrict-pod-count-ns --ignore-not-found --wait=true
+    - apply:
+        file: ns.yaml
+    # Install in Audit mode first so the over-limit Pods can be seeded below.
+    - apply:
+        file: ../restrict-pod-count-per-node.yaml
+    - assert:
+        file: policy-ready.yaml
+    - sleep:
+        duration: 10s
+  - name: step-02
+    try:
+    # Create the 11 Pods assigned to `minikube` immediately before the steps
+    # that use them. KinD has no `minikube` Node, so these Pending Pods can be
+    # cleaned up after about a minute; creating them late avoids that flake.
+    # The policy is still Audit here, so all 11 seed Pods are admitted.
+    # NOTE: this assumes the cluster has no other Pods whose spec.nodeName is
+    # literally `minikube` (typical for KinD clusters).
+    - apply:
+        file: pods-over-limit.yaml
+    # Switch to Deny only after the seed Pods exist.
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: restrict-pod-count
+          spec:
+            validationActions:
+            - Deny
+    - assert:
+        file: policy-ready.yaml
+    - sleep:
+        duration: 5s
+    # Over the limit, every CREATE is denied, whatever the incoming Pod's
+    # nodeName is. Normal Pods have no nodeName until the scheduler sets it.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: pod-on-other-node.yaml
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: pod-on-minikube-bad.yaml
+    # Pod controller autogeneration applies the same count check to templates,
+    # regardless of the template's nodeName.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: deployment-on-minikube.yaml
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: deployment-on-other-node.yaml
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: deployment-unscheduled.yaml
+    # ReplicationController uses the legacy v1 controller shape; the generated
+    # rule must still enforce the limit.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: replicationcontroller-on-minikube.yaml
+  - name: step-03
+    try:
+    # Leave 9 existing Pods on `minikube` before the concurrent dry-runs so
+    # both requests observe the same count and pass under `<= 10`.
+    - script:
+        content: |
+          kubectl delete pod limit-pod-10 limit-pod-11 -n restrict-pod-count-ns --force --grace-period=0 --wait=true
+    - sleep:
+        duration: 2s
+    # Snapshot limitation: launch two real CREATE admissions concurrently
+    # while 9 Pods exist. Dry-run makes the result deterministic: neither
+    # request is persisted, so both observe the same count and pass. This
+    # exercises concurrent admission without asserting a flaky live race.
+    - script:
+        content: |
+          set -u
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          kubectl create --dry-run=server -f pod-race-a.yaml >"$tmpdir/a.log" 2>&1 &
+          pid_a=$!
+          kubectl create --dry-run=server -f pod-race-b.yaml >"$tmpdir/b.log" 2>&1 &
+          pid_b=$!
+          status=0
+          wait "$pid_a" || { status=1; cat "$tmpdir/a.log" >&2; }
+          wait "$pid_b" || { status=1; cat "$tmpdir/b.log" >&2; }
+          exit "$status"
+    # With 9 existing Pods, a new Pod is allowed and becomes the tenth.
+    - apply:
+        file: pod-on-minikube-good.yaml
+    # Persist an eleventh Pod; the count is now above the limit.
+    - apply:
+        file: ../.kyverno-test/resource-on-minikube.yaml
+    # With 11 existing Pods, the next CREATE is denied.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: pod-on-minikube-bad.yaml
+    # The incoming Pod's nodeName is not part of the check: an unscheduled Pod
+    # is denied too while the count is over the limit.
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'A maximum of 10 Pods are allowed on the Node `minikube`')): true
+        file: pod-unscheduled.yaml

@@ -1,0 +1,14 @@
+# Used only with `kubectl create --dry-run=server` to exercise concurrent
+# admission evaluation. This Pod is never persisted.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp-pod-race-a
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
