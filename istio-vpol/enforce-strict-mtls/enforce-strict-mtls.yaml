@@ -1,0 +1,34 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: enforce-strict-mtls
+  annotations:
+    policies.kyverno.io/title: Enforce Istio Workload-Level mTLS Mode in ValidatingPolicy
+    policies.kyverno.io/category: Istio in ValidatingPolicy
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kubernetes-version: "1.30+"
+    policies.kyverno.io/subject: PeerAuthentication
+    policies.kyverno.io/description: >-
+      Checks that the workload-level mTLS mode (spec.mtls.mode) in Istio
+      PeerAuthentication resources is STRICT, UNSET, or omitted. UNSET or an
+      omitted mode leaves the setting to Istio inheritance and defaults.
+      Port-specific settings in spec.portLevelMtls are outside this check.
+      Violations are reported in Audit mode.
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["security.istio.io"]
+        apiVersions: ["v1", "v1beta1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["peerauthentications"]
+  validations:
+    - expression: >-
+        !has(object.spec) || !has(object.spec.mtls) ||
+        !has(object.spec.mtls.mode) ||
+        object.spec.mtls.mode in ['UNSET', 'STRICT']
+      message: "PeerAuthentication mTLS mode must be UNSET, STRICT, or omitted."

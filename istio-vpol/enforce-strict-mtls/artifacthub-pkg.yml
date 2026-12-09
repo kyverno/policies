@@ -1,0 +1,33 @@
+name: enforce-strict-mtls-vpol
+version: 1.0.0
+displayName: Enforce Istio Workload-Level mTLS Mode in ValidatingPolicy
+description: >-
+  Checks that the workload-level mTLS mode in Istio PeerAuthentication resources
+  is STRICT, UNSET, or omitted. Violations are reported in Audit mode.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/istio-vpol/enforce-strict-mtls/enforce-strict-mtls.yaml
+  ```
+keywords:
+  - kyverno
+  - Istio
+  - ValidatingPolicy
+readme: |
+  This policy checks the workload-level mTLS mode (`spec.mtls.mode`) on Istio `PeerAuthentication` resources
+  on creation, updates, and background scans. `STRICT` requires mutual TLS.
+  `UNSET` or an omitted mode inherits the parent setting. Istio defaults to
+  `PERMISSIVE` when there is no parent setting. An explicit `PERMISSIVE` or
+  `DISABLE` fails validation. The policy reports failures in Audit mode.
+  Port-specific settings in `spec.portLevelMtls` are outside the scope of this check.
+
+  Install the Istio `PeerAuthentication` CRD and apply the supplied RBAC before
+  installing the policy. The roles grant Kyverno's admission and reports
+  controllers `get`, `list`, and `watch` on `peerauthentications` in `security.istio.io`.
+
+  Run `kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/istio-vpol/enforce-strict-mtls/.chainsaw-test/rbac.yaml`.
+annotations:
+  kyverno/category: "Istio in ValidatingPolicy"
+  kyverno/kubernetesVersion: "1.30+"
+  kyverno/subject: "PeerAuthentication"
+digest: 1f56dd11ca954e1ca1c27cae2eac034ccf3ce9cfd693884eec78822df9c4620f
+createdAt: "2026-12-04T20:28:45Z"

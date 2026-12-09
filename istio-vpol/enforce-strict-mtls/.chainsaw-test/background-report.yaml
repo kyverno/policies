@@ -1,0 +1,9 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  apiVersion: security.istio.io/v1beta1
+  kind: PeerAuthentication
+  name: pa-background
+(results[?policy == 'enforce-strict-mtls']):
+  - source: KyvernoValidatingPolicy
+    result: fail
