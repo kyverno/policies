@@ -87,4 +87,14 @@ spec:
           echo "Timeout waiting for pod04 ConfigMap volume to propagate 'bar'."
           exit 1
     - script:
+        content: |
+          before=$(kubectl get pod pod01 -n refresh-vols-ns -o jsonpath='{.metadata.annotations.corp\.org/random}')
+          kubectl patch mutatingpolicy refresh-volumes-in-pods --type=merge -p '{"metadata":{"annotations":{"test/policy-edit":"1"}}}'
+          sleep 5
+          after=$(kubectl get pod pod01 -n refresh-vols-ns -o jsonpath='{.metadata.annotations.corp\.org/random}')
+          if [ "$before" != "$after" ]; then
+            echo "Fail: editing policy mutated pod01 ($before -> $after)."
+            exit 1
+          fi
+    - script:
         content: kubectl delete all --all --force --grace-period=0 -n refresh-vols-ns

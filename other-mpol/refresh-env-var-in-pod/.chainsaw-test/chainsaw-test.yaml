@@ -127,4 +127,14 @@ spec:
             exit 1
           fi
     - script:
+        content: |
+          before=$(kubectl get deploy deployment01 -n refresh-env-var-ns -o jsonpath='{.spec.template.metadata.annotations.corp\.org/random}')
+          kubectl patch mutatingpolicy refresh-env-var-in-pod --type=merge -p '{"metadata":{"annotations":{"test/policy-edit":"1"}}}'
+          sleep 5
+          after=$(kubectl get deploy deployment01 -n refresh-env-var-ns -o jsonpath='{.spec.template.metadata.annotations.corp\.org/random}')
+          if [ "$before" != "$after" ]; then
+            echo "Fail: editing policy restarted deployment01 ($before -> $after)."
+            exit 1
+          fi
+    - script:
         content: kubectl delete all --all --force --grace-period=0 -n refresh-env-var-ns
