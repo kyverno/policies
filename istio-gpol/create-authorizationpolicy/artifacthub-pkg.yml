@@ -5,6 +5,7 @@ description: >-
   This policy creates a default deny AuthorizationPolicy for all new Namespaces.
 install: |-
   ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/istio-gpol/create-authorizationpolicy/rbac.yaml
   kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/istio-gpol/create-authorizationpolicy/create-authorizationpolicy.yaml
   ```
 keywords:
@@ -19,5 +20,5 @@ annotations:
   kyverno/category: "Istio in CEL"
   kyverno/kubernetesVersion: "1.34-1.35"
   kyverno/subject: "AuthorizationPolicy"
-digest: f7f2682e2a6913a51e25604a5a0e354630f9e3ed5d8a304ab1d2981970caec5e
+digest: 63840f6fafd2ff40203a64d0b97f32e4c7bc6c9242d7cacc26de2fbf479699f9
 createdAt: "2026-11-05T11:00:00Z"

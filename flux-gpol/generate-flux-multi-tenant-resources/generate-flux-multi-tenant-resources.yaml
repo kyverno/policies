@@ -11,8 +11,9 @@ metadata:
     policies.kyverno.io/subject: ServiceAccount, RoleBinding
     policies.kyverno.io/description: >-
       As part of the tenant provisioning process, Flux needs to generate RBAC resources. This policy
-      will create a ServiceAccount and RoleBinding when a new Namespace is created with the label
-      `toolkit.fluxcd.io/tenant`.
+      will create a ServiceAccount and RoleBinding when a new or existing Namespace is labeled
+      with `toolkit.fluxcd.io/tenant`. Use of this rule may require an additional binding for the
+      Kyverno ServiceAccount so it has permissions to properly create the RoleBinding.
 spec:
   evaluation:
     synchronize:
@@ -23,7 +24,7 @@ spec:
     resourceRules:
       - apiGroups: [""]
         apiVersions: ["v1"]
-        operations: ["CREATE"]
+        operations: ["CREATE", "UPDATE"]
         resources: ["namespaces"]
   matchConditions:
     - name: has-tenant-label
