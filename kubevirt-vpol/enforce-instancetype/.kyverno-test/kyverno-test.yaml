@@ -12,12 +12,14 @@ results:
     kind: VirtualMachine
     resources:
       - vm-valid
+      - vm-valid-v1alpha3
     result: pass
   - policy: enforce-instancetype
     kind: VirtualMachine
     resources:
       - vm-missing-instancetype
       - vm-missing-preference
+      - vm-missing-preference-v1alpha3
       - vm-empty-instancetype-name
       - vm-empty-preference-name
       - vm-missing-instancetype-name

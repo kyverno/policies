@@ -62,3 +62,21 @@ apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
   name: vm-missing-spec
+---
+apiVersion: kubevirt.io/v1alpha3
+kind: VirtualMachine
+metadata:
+  name: vm-valid-v1alpha3
+spec:
+  instancetype:
+    name: u1.small
+  preference:
+    name: fedora
+---
+apiVersion: kubevirt.io/v1alpha3
+kind: VirtualMachine
+metadata:
+  name: vm-missing-preference-v1alpha3
+spec:
+  instancetype:
+    name: u1.small
