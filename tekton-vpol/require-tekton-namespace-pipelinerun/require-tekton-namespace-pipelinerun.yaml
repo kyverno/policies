@@ -31,4 +31,4 @@ spec:
           - pipelineruns
   validations:
     - expression: "object.metadata.?namespace.orValue('') != 'default'"
-      message: "PipelineRuns must not be run in the default namespace."
+      message: "A namespace is required and may not be set to default."

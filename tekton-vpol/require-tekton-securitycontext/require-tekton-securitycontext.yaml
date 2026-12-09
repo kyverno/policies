@@ -35,9 +35,9 @@ spec:
         !has(object.status) || !has(object.status.taskSpec) ||
         (has(object.status.taskSpec.steps) && size(object.status.taskSpec.steps) > 0 &&
          object.status.taskSpec.steps.all(step,
-           step.name == 'digest-to-results' ||
+           step.?name.orValue('') == 'digest-to-results' ||
            (has(step.securityContext) &&
             step.securityContext.?privileged.orValue(true) == false &&
             step.securityContext.?allowPrivilegeEscalation.orValue(true) == false)
          ))
-      message: "A securityContext is required with privileged and allowPrivilegeEscalation set to false on each TaskRun step except digest-to-results."
+      message: "A securityContext is required with `privileged` and `allowPrivilegeEscalation` set to `false`."
