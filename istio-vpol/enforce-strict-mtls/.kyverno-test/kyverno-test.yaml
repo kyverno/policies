@@ -9,23 +9,26 @@ resources:
 - ../.chainsaw-test/pa-bad02.yaml
 - ../.chainsaw-test/pa-bad03.yaml
 - ../.chainsaw-test/pa-good.yaml
+- pa-v1.yaml
 results:
-- policy: enforce-strict-mtls
-  isValidatingPolicy: true
+- isValidatingPolicy: true
   kind: PeerAuthentication
+  policy: enforce-strict-mtls
   resources:
   - pa-bad01
   - pa-bad02
   - pa-bad03
+  - pa-v1-permissive
   result: fail
-- policy: enforce-strict-mtls
-  isValidatingPolicy: true
+- isValidatingPolicy: true
   kind: PeerAuthentication
+  policy: enforce-strict-mtls
   resources:
+  - good-pa-no-spec
   - good-pa01
   - good-pa02
   - good-pa03
   - good-pa04
   - good-pa05
-  - good-pa-no-spec
+  - pa-v1-strict
   result: pass
