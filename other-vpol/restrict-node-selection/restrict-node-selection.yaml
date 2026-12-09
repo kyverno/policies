@@ -29,7 +29,7 @@ spec:
       resources:   ["pods"]
   validations:
   - expression: "!has(object.spec.nodeSelector)"
-    message: "Specifying a nodeSelector is not allowed."
+    message: "Setting the nodeSelector field is prohibited."
   - expression: "!has(object.spec.nodeName)"
-    message: "Specifying a nodeName is not allowed."
+    message: "Setting the nodeName field is prohibited."
 

@@ -13,7 +13,7 @@ metadata:
     policies.kyverno.io/description: >-
       Namespaces may be "frozen" by applying the label freeze=true, indicating
       that no changes should be allowed to resources within them. This policy
-      denies all CREATE and UPDATE operations in Namespaces labeled freeze=true.
+      denies all CREATE, UPDATE, and DELETE operations in Namespaces labeled freeze=true.
 spec:
   validationActions:
     - Deny
@@ -27,7 +27,7 @@ spec:
     resourceRules:
     - apiGroups:   ["*"]
       apiVersions: ["*"]
-      operations:  ["CREATE", "UPDATE"]
+      operations:  ["CREATE", "UPDATE", "DELETE"]
       resources:   ["*"]
       scope:       "Namespaced"
   validations:

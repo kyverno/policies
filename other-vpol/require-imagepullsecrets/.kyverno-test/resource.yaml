@@ -21,6 +21,18 @@ spec:
 apiVersion: v1
 kind: Pod
 metadata:
+  name: badpod02
+spec:
+  imagePullSecrets:
+  - name: my-registry-secret
+  - name: ""
+  containers:
+  - name: myapp
+    image: docker.io/myrepo/myimage:1.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
   name: skippod01
 spec:
   containers:

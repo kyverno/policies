@@ -9,6 +9,11 @@ spec:
   catch:
   - script:
       content: |
+        if test -f node-name.txt && test -f node-taints-before.json; then
+          NODE=$(cat node-name.txt)
+          kubectl patch node "$NODE" --type=merge --patch-file=node-taints-before.json || true
+          rm -f node-name.txt node-taints-before.json
+        fi
         if test -f node-resource-filters-before.json; then
           kubectl patch configmap kyverno -n kyverno --type=merge --patch-file=node-resource-filters-before.json
           rm -f node-resource-filters-before.json node-resource-filters-test.json
@@ -76,10 +81,13 @@ spec:
         content: |
           set -eu
           NODE=$(kubectl get nodes --no-headers | awk 'NR==1{print $1}')
+          printf '%s' "$NODE" > node-name.txt
+          kubectl get node "$NODE" -o json | jq '{spec: {taints: (.spec.taints // null)}}' > node-taints-before.json
           kubectl --as=platform-admin --as-group=platform-ops taint nodes "$NODE" test=val:NoSchedule --overwrite
           kubectl --as=platform-admin --as-group=platform-ops taint nodes "$NODE" test-
           kubectl taint nodes "$NODE" test=val:NoSchedule --overwrite
           kubectl taint nodes "$NODE" test-
+          rm -f node-name.txt node-taints-before.json
   - name: step-05-restore-filters
     try:
     - script:
