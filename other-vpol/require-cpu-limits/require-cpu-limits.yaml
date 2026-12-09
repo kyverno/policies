@@ -64,21 +64,13 @@ spec:
           - UPDATE
         resources:
           - replicationcontrollers
-      - apiGroups:
-          - ""
-        apiVersions:
-          - v1
-        operations:
-          - UPDATE
-        resources:
-          - pods/ephemeralcontainers
   variables:
     - name: podSpec
       expression: >-
         object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template.spec :
         (has(object.spec.template) ? object.spec.template.spec : object.spec)
     - name: allContainers
-      expression: "variables.podSpec.containers + variables.podSpec.?initContainers.orValue([]) + variables.podSpec.?ephemeralContainers.orValue([])"
+      expression: "variables.podSpec.containers + variables.podSpec.?initContainers.orValue([])"
   validations:
     - expression: "variables.allContainers.all(container, container.?resources.?limits.?cpu.orValue('') != '')"
       message: "CPU limits are required for all containers."
