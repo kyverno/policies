@@ -87,3 +87,54 @@ spec:
             - name: NO_PROXY
               value: localhost,*.example.com
           restartPolicy: OnFailure
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: busybox-rs
+  template:
+    metadata:
+      labels:
+        app: busybox-rs
+    spec:
+      containers:
+      - name: bb-01
+        image: ghcr.io/kyverno/test-busybox:1.35
+        env:
+        - name: HTTP_PROXY
+          value: http://proxy.corp.domain:8080
+        - name: HTTPS_PROXY
+          value: https://secureproxy.corp.domain:8080
+        - name: NO_PROXY
+          value: localhost,*.example.com
+        - name: FOO
+          value: bar
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: replicationcontroller01
+spec:
+  replicas: 1
+  selector:
+    app: busybox-rc
+  template:
+    metadata:
+      labels:
+        app: busybox-rc
+    spec:
+      containers:
+      - name: bb-01
+        image: ghcr.io/kyverno/test-busybox:1.35
+        env:
+        - name: HTTP_PROXY
+          value: http://proxy.corp.domain:8080
+        - name: HTTPS_PROXY
+          value: https://secureproxy.corp.domain:8080
+        - name: NO_PROXY
+          value: localhost,*.example.com
