@@ -1,0 +1,55 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: protect-node-taints
+  annotations:
+    policies.kyverno.io/title: Protect Node Taints in ValidatingPolicy
+    policies.kyverno.io/category: Other in Vpol
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kyverno-version: 1.14.0
+    kyverno.io/kubernetes-version: "1.30"
+    policies.kyverno.io/subject: Node
+    policies.kyverno.io/description: >-
+      Node taints control Pod scheduling and must only be modified by cluster
+      administrators. This policy blocks Node taint changes by users who are not
+      members of the system:masters group or bound to the cluster-admin ClusterRole.
+      Requires removal of [Node,*,*] from the Kyverno resource filters.
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+    - apiGroups:   [""]
+      apiVersions: ["v1"]
+      operations:  ["UPDATE"]
+      resources:   ["nodes"]
+  variables:
+  - name: username
+    expression: "request.userInfo.?username.orValue('')"
+  - name: groups
+    expression: "request.userInfo.?groups.orValue([])"
+  - name: clusterRoleBindings
+    expression: >-
+      resource.List('rbac.authorization.k8s.io/v1', 'clusterrolebindings', '').items
+  - name: isClusterAdmin
+    expression: >-
+      'system:masters' in variables.groups ||
+      dyn(variables.clusterRoleBindings).exists(crb,
+        dyn(crb).roleRef.kind == 'ClusterRole' &&
+        dyn(crb).roleRef.name == 'cluster-admin' &&
+        dyn(crb).?subjects.orValue([]).exists(s,
+          (s.kind == 'User' && s.name == variables.username) ||
+          (s.kind == 'Group' && s.name in variables.groups) ||
+          (s.kind == 'ServiceAccount' &&
+            variables.username == 'system:serviceaccount:' + s.?namespace.orValue('default') + ':' + s.name)
+        )
+      )
+  validations:
+  - expression: >-
+      variables.isClusterAdmin ||
+      object.spec.?taints.orValue([]) == oldObject.spec.?taints.orValue([])
+    message: "Node taint changes are only allowed for cluster administrators."
