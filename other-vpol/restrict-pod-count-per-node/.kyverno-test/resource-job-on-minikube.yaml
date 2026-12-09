@@ -1,0 +1,18 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: myapp-job-on-minikube
+  labels:
+    app: myapp
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      nodeName: minikube
+      restartPolicy: Never
+      containers:
+        - image: nginx
+          name: myapp

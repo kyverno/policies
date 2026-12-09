@@ -1,0 +1,25 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-exceptions
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- ../.kyverno-test/resource-on-minikube.yaml
+- ../.kyverno-test/resource-snapshot-a.yaml
+context: ../.kyverno-test/context-over-limit.yaml
+exceptions:
+- exceptions.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod
+  result: skip
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod-snapshot-a
+  result: fail

@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: myapp-replicaset-on-minikube
+  labels:
+    app: myapp
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      nodeName: minikube
+      containers:
+        - image: nginx
+          name: myapp

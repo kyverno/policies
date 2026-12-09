@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    app: myapp
+  name: myapp-cronjob-on-minikube
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: myapp
+        spec:
+          nodeName: minikube
+          restartPolicy: Never
+          containers:
+            - image: nginx
+              name: myapp

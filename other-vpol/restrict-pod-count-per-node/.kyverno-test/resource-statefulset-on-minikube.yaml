@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  labels:
+    app: myapp
+  name: myapp-statefulset-on-minikube
+spec:
+  serviceName: myapp
+  replicas: 0
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      nodeName: minikube
+      containers:
+        - image: nginx
+          name: myapp

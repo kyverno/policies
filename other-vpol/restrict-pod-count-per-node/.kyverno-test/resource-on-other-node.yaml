@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    app: myapp
+  name: myapp-pod-other-node
+spec:
+  nodeName: other-node
+  containers:
+    - image: nginx
+      name: myapp-pod-other-node
