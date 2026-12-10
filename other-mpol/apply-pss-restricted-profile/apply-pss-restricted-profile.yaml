@@ -26,7 +26,11 @@ spec:
       - apiGroups: ["apps"]
         apiVersions: ["v1"]
         operations: ["CREATE", "UPDATE"]
-        resources: ["deployments", "statefulsets", "daemonsets"]
+        resources: ["deployments", "statefulsets", "daemonsets", "replicasets"]
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["replicationcontrollers"]
       - apiGroups: ["batch"]
         apiVersions: ["v1"]
         operations: ["CREATE", "UPDATE"]
@@ -45,7 +49,7 @@ spec:
       expression: |
         object.kind == "Pod" ? object.spec :
         object.kind == "CronJob" ? object.spec.jobTemplate.spec.template.spec :
-        object.kind in ["Deployment", "StatefulSet", "DaemonSet", "Job"] ? object.spec.template.spec :
+        object.kind in ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet", "ReplicationController", "Job"] ? object.spec.template.spec :
         {}
   
   mutations:
@@ -125,6 +129,12 @@ spec:
       jsonPatch:
         expression: |
           variables.podSpec.containers.filter(c, !exceptions.allowedImages.exists(image, image == c.image)).map(c,
+            has(c.securityContext) && has(c.securityContext.capabilities) ?
+            JSONPatch{
+              op: "add",
+              path: variables.podSpecPath + "/containers/" + string(variables.podSpec.containers.indexOf(c)) + "/securityContext/capabilities/drop",
+              value: dyn(["ALL"])
+            } :
             JSONPatch{
               op: "add",
               path: variables.podSpecPath + "/containers/" + string(variables.podSpec.containers.indexOf(c)) + "/securityContext/capabilities",
