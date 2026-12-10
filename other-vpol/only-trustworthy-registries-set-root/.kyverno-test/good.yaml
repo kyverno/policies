@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-trusted-registry
+spec:
+  containers:
+  - name: kyverno
+    image: ghcr.io/kyverno/kyverno:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-trusted-registry-explicit-root
+spec:
+  containers:
+  - name: root
+    image: ghcr.io/example/root:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-numeric-non-root-user
+spec:
+  containers:
+  - name: busybox
+    image: busybox:1.28
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-named-non-root-user
+spec:
+  containers:
+  - name: nobody
+    image: example.com/nobody:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-with-compliant-init-sidecar-and-ephemeral
+spec:
+  initContainers:
+  - name: init
+    image: ghcr.io/example/root:latest
+  - name: sidecar
+    image: busybox:1.28
+    restartPolicy: Always
+  containers:
+  - name: kyverno
+    image: ghcr.io/kyverno/kyverno:latest
+  ephemeralContainers:
+  - name: debugger
+    image: example.com/nobody:latest

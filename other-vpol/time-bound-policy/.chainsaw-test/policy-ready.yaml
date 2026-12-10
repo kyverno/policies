@@ -1,0 +1,17 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: time-bound-policy
+status:
+  conditionStatus:
+    # Background scanning is disabled, so RBACPermissionsGranted carries a
+    # different message than in policies that report in the background.
+    (conditions[?type == 'RBACPermissionsGranted']):
+    - reason: Succeeded
+      status: "True"
+    (conditions[?type == 'WebhookConfigured']):
+    - message: Webhook configured.
+      reason: Succeeded
+      status: "True"
+      type: WebhookConfigured
+    ready: true
