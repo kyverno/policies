@@ -19,3 +19,43 @@ spec:
   trafficPolicy:
     tls:
       mode: DISABLE
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: DestinationRule
+metadata:
+  name: bad-dr-port
+spec:
+  host: ratings.prod.svc.cluster.local
+  trafficPolicy:
+    portLevelSettings:
+      - port:
+          number: 8080
+        tls:
+          mode: DISABLE
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: DestinationRule
+metadata:
+  name: bad-dr-subset
+spec:
+  host: ratings.prod.svc.cluster.local
+  subsets:
+    - name: stable
+      trafficPolicy:
+        tls:
+          mode: DISABLE
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: DestinationRule
+metadata:
+  name: bad-dr-subset-port
+spec:
+  host: ratings.prod.svc.cluster.local
+  subsets:
+    - name: stable
+      trafficPolicy:
+        portLevelSettings:
+          - port:
+              number: 8080
+            tls:
+              mode: DISABLE

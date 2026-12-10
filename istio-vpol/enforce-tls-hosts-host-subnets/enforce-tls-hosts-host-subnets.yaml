@@ -10,8 +10,8 @@ metadata:
     kyverno.io/kubernetes-version: "1.30+"
     policies.kyverno.io/subject: DestinationRule
     policies.kyverno.io/description: >-
-      Reports Istio DestinationRules that explicitly disable TLS in the
-      top-level traffic policy. An omitted TLS mode is allowed.
+      Reports Istio DestinationRules that explicitly disable TLS in a
+      traffic policy, subset, or port-level setting. An omitted TLS mode is allowed.
 spec:
   validationActions: [Audit]
   evaluation:
@@ -26,4 +26,10 @@ spec:
   validations:
     - expression: >-
         object.?spec.?trafficPolicy.?tls.?mode.orValue('') != 'DISABLE'
-      message: "DestinationRule spec.trafficPolicy.tls.mode must not be DISABLE."
+        && !object.?spec.?trafficPolicy.?portLevelSettings.optMap(settings, settings == null ? [] : settings).orValue([]).exists(port,
+          port.?tls.?mode.orValue('') == 'DISABLE')
+        && !object.?spec.?subsets.optMap(subsets, subsets == null ? [] : subsets).orValue([]).exists(subset,
+          subset.?trafficPolicy.?tls.?mode.orValue('') == 'DISABLE' ||
+          subset.?trafficPolicy.?portLevelSettings.optMap(settings, settings == null ? [] : settings).orValue([]).exists(port,
+            port.?tls.?mode.orValue('') == 'DISABLE'))
+      message: "DestinationRule must not set tls.mode to DISABLE in the default traffic policy, any subset, or any port-level setting."

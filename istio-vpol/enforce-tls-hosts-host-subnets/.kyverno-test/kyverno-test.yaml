@@ -7,6 +7,7 @@ policies:
 resources:
   - ../.chainsaw-test/dr-bad.yaml
   - ../.chainsaw-test/dr-good.yaml
+  - dr-v1.yaml
 results:
   - isValidatingPolicy: true
     kind: DestinationRule
@@ -14,6 +15,10 @@ results:
     resources:
       - bad-dr01
       - bad-dr02
+      - bad-dr-port
+      - bad-dr-subset
+      - bad-dr-subset-port
+      - bad-dr-v1
     result: fail
   - isValidatingPolicy: true
     kind: DestinationRule
@@ -25,4 +30,5 @@ results:
       - good-dr04
       - good-dr05
       - good-dr-no-mode
+      - good-dr-v1
     result: pass
