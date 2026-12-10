@@ -14,3 +14,17 @@ results:
   - mydeploy
   result: pass
   isMutatingPolicy: true
+- kind: Deployment
+  patchedResources: patchedResource.yaml
+  policy: add-volume
+  resources:
+  - mydeploy-has-volume
+  result: pass
+  isMutatingPolicy: true
+- kind: Deployment
+  patchedResources: patchedResource.yaml
+  policy: add-volume
+  resources:
+  - mydeploy-already-mutated
+  result: pass
+  isMutatingPolicy: true

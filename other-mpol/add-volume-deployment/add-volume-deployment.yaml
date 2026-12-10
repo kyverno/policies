@@ -26,30 +26,26 @@ spec:
         has(object.spec.template.metadata.annotations) &&
         'vault.k8s.corp.net/inject' in object.spec.template.metadata.annotations &&
         object.spec.template.metadata.annotations['vault.k8s.corp.net/inject'] == 'enabled'
-    - name: does-not-have-vault-volume
+  variables:
+    - name: hasVaultVolume
       expression: |
-        !has(object.spec.template.spec.volumes) ||
-        !object.spec.template.spec.volumes.exists(v, v.name == 'vault-secret')
+        has(object.spec.template.spec.volumes) &&
+        object.spec.template.spec.volumes.exists(v, v.name == 'vault-secret')
+    - name: hasSecretMount
+      expression: |
+        has(object.spec.template.spec.containers[0].volumeMounts) &&
+        object.spec.template.spec.containers[0].volumeMounts.exists(m, m.mountPath == '/secret')
   mutations:
-    - patchType: ApplyConfiguration
-      applyConfiguration:
+    - patchType: JSONPatch
+      jsonPatch:
         expression: |
-          Object{
-            spec: Object.spec{
-              template: Object.spec.template{
-                spec: Object.spec.template.spec{
-                  volumes: has(object.spec.template.spec.volumes) ?
-                    object.spec.template.spec.volumes + [Object.spec.template.spec.volumes{name: "vault-secret", emptyDir: Object.spec.template.spec.volumes.emptyDir{medium: "Memory"}}] :
-                    [Object.spec.template.spec.volumes{name: "vault-secret", emptyDir: Object.spec.template.spec.volumes.emptyDir{medium: "Memory"}}],
-                  containers: [
-                    Object.spec.template.spec.containers{
-                      name: object.spec.template.spec.containers[0].name,
-                      volumeMounts: has(object.spec.template.spec.containers[0].volumeMounts) ?
-                        object.spec.template.spec.containers[0].volumeMounts + [Object.spec.template.spec.containers.volumeMounts{mountPath: "/secret", name: "vault-secret"}] :
-                        [Object.spec.template.spec.containers.volumeMounts{mountPath: "/secret", name: "vault-secret"}]
-                    }
-                  ]
-                }
-              }
-            }
-          }
+          (variables.hasVaultVolume ? [] :
+            has(object.spec.template.spec.volumes) ?
+              [JSONPatch{op: "add", path: "/spec/template/spec/volumes/-", value: Object.spec.template.spec.volumes{name: "vault-secret", emptyDir: Object.spec.template.spec.volumes.emptyDir{medium: "Memory"}}}] :
+              [JSONPatch{op: "add", path: "/spec/template/spec/volumes", value: [Object.spec.template.spec.volumes{name: "vault-secret", emptyDir: Object.spec.template.spec.volumes.emptyDir{medium: "Memory"}}]}]
+          ) +
+          (variables.hasSecretMount ? [] :
+            has(object.spec.template.spec.containers[0].volumeMounts) ?
+              [JSONPatch{op: "add", path: "/spec/template/spec/containers/0/volumeMounts/-", value: Object.spec.template.spec.containers.volumeMounts{mountPath: "/secret", name: "vault-secret"}}] :
+              [JSONPatch{op: "add", path: "/spec/template/spec/containers/0/volumeMounts", value: [Object.spec.template.spec.containers.volumeMounts{mountPath: "/secret", name: "vault-secret"}]}]
+          )
