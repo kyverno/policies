@@ -6,6 +6,27 @@ metadata:
   name: apply-pss-restricted-profile
 spec:
   steps:
+  - name: scoped-replicaset-admission
+    try:
+    - script:
+        content: |
+          set -eu
+          kubectl -n kyverno get configmap kyverno -o json |
+            jq '{data: {resourceFilters: .data.resourceFilters}}' > .replicaset-resource-filters.json
+          python3 -c 'import json; from pathlib import Path; payload = json.loads(Path(".replicaset-resource-filters.json").read_text()); filters = payload["data"]["resourceFilters"] or ""; payload["data"]["resourceFilters"] = filters.replace("[ReplicaSet,*,*]", "").replace("[ReplicaSet/?*,*,*]", ""); print(json.dumps(payload))' > .replicaset-enabled.json
+          kubectl -n kyverno patch configmap kyverno --type=merge --patch-file .replicaset-enabled.json
+          kubectl -n kyverno rollout restart deployment/kyverno-admission-controller
+          kubectl -n kyverno rollout status deployment/kyverno-admission-controller --timeout=180s
+    cleanup:
+    - script:
+        content: |
+          set -eu
+          if [ -f .replicaset-resource-filters.json ]; then
+            kubectl -n kyverno patch configmap kyverno --type=merge --patch-file .replicaset-resource-filters.json
+            kubectl -n kyverno rollout restart deployment/kyverno-admission-controller
+            kubectl -n kyverno rollout status deployment/kyverno-admission-controller --timeout=180s
+          fi
+          rm -f .replicaset-resource-filters.json .replicaset-enabled.json
   - name: step-01
     try:
     - apply:
