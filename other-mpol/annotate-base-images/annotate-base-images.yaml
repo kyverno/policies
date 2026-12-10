@@ -17,6 +17,9 @@ metadata:
       its contents. This policy adds an annotation to a Pod or its controllers
       with the base image used for each container if present in an OCI annotation.
 spec:
+  autogen:
+    podControllers:
+      controllers: []
   evaluation:
     admission:
       enabled: true
@@ -52,12 +55,12 @@ spec:
         object.spec.containers.map(container, object.spec.containers.indexOf(container)).filter(idx,
           !exceptions.allowedImages.exists(image, image == object.spec.containers[idx].image)
         ).map(idx,
-          has(variables.imageMetadata[idx].manifest) && 
-          has(variables.imageMetadata[idx].manifest.annotations) &&
-          "org.opencontainers.image.base.name" in variables.imageMetadata[idx].manifest.annotations ?
           JSONPatch{
             op: "add",
             path: "/metadata/annotations/" + jsonpatch.escapeKey("kyverno.io/baseimages" + string(idx)),
-            value: variables.imageMetadata[idx].manifest.annotations["org.opencontainers.image.base.name"]
-          } : null
-        ).filter(p, p != null)
+            value: has(variables.imageMetadata[idx].manifest) &&
+              has(variables.imageMetadata[idx].manifest.annotations) &&
+              "org.opencontainers.image.base.name" in variables.imageMetadata[idx].manifest.annotations ?
+              variables.imageMetadata[idx].manifest.annotations["org.opencontainers.image.base.name"] : ""
+          }
+        )
