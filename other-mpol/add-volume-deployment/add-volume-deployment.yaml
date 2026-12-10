@@ -31,10 +31,10 @@ spec:
       expression: |
         has(object.spec.template.spec.volumes) &&
         object.spec.template.spec.volumes.exists(v, v.name == 'vault-secret')
-    - name: hasSecretMount
+    - name: hasVaultMount
       expression: |
         has(object.spec.template.spec.containers[0].volumeMounts) &&
-        object.spec.template.spec.containers[0].volumeMounts.exists(m, m.mountPath == '/secret')
+        object.spec.template.spec.containers[0].volumeMounts.exists(m, m.name == 'vault-secret')
   mutations:
     - patchType: JSONPatch
       jsonPatch:
@@ -44,7 +44,7 @@ spec:
               [JSONPatch{op: "add", path: "/spec/template/spec/volumes/-", value: Object.spec.template.spec.volumes{name: "vault-secret", emptyDir: Object.spec.template.spec.volumes.emptyDir{medium: "Memory"}}}] :
               [JSONPatch{op: "add", path: "/spec/template/spec/volumes", value: [Object.spec.template.spec.volumes{name: "vault-secret", emptyDir: Object.spec.template.spec.volumes.emptyDir{medium: "Memory"}}]}]
           ) +
-          (variables.hasSecretMount ? [] :
+          (variables.hasVaultMount ? [] :
             has(object.spec.template.spec.containers[0].volumeMounts) ?
               [JSONPatch{op: "add", path: "/spec/template/spec/containers/0/volumeMounts/-", value: Object.spec.template.spec.containers.volumeMounts{mountPath: "/secret", name: "vault-secret"}}] :
               [JSONPatch{op: "add", path: "/spec/template/spec/containers/0/volumeMounts", value: [Object.spec.template.spec.containers.volumeMounts{mountPath: "/secret", name: "vault-secret"}]}]
