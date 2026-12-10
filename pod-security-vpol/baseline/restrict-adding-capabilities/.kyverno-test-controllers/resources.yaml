@@ -1,0 +1,349 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: addcap-good-deployment
+spec:
+  selector:
+    matchLabels:
+      app: addcap-good-deployment
+  template:
+    metadata:
+      labels:
+        app: addcap-good-deployment
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE, CAP_CHOWN]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [CAP_CHOWN]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: addcap-bad-deployment
+spec:
+  selector:
+    matchLabels:
+      app: addcap-bad-deployment
+  template:
+    metadata:
+      labels:
+        app: addcap-bad-deployment
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [SYS_ADMIN]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: addcap-good-daemonset
+spec:
+  selector:
+    matchLabels:
+      app: addcap-good-daemonset
+  template:
+    metadata:
+      labels:
+        app: addcap-good-daemonset
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE, CAP_CHOWN]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [CAP_CHOWN]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: addcap-bad-daemonset
+spec:
+  selector:
+    matchLabels:
+      app: addcap-bad-daemonset
+  template:
+    metadata:
+      labels:
+        app: addcap-bad-daemonset
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [SYS_ADMIN]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: addcap-good-statefulset
+spec:
+  serviceName: addcap-good-statefulset
+  selector:
+    matchLabels:
+      app: addcap-good-statefulset
+  template:
+    metadata:
+      labels:
+        app: addcap-good-statefulset
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE, CAP_CHOWN]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [CAP_CHOWN]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: addcap-bad-statefulset
+spec:
+  serviceName: addcap-bad-statefulset
+  selector:
+    matchLabels:
+      app: addcap-bad-statefulset
+  template:
+    metadata:
+      labels:
+        app: addcap-bad-statefulset
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [SYS_ADMIN]
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: addcap-good-replicaset
+spec:
+  selector:
+    matchLabels:
+      app: addcap-good-replicaset
+  template:
+    metadata:
+      labels:
+        app: addcap-good-replicaset
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE, CAP_CHOWN]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [CAP_CHOWN]
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: addcap-bad-replicaset
+spec:
+  selector:
+    matchLabels:
+      app: addcap-bad-replicaset
+  template:
+    metadata:
+      labels:
+        app: addcap-bad-replicaset
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [SYS_ADMIN]
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: addcap-good-replicationcontroller
+spec:
+  selector:
+    app: addcap-good-replicationcontroller
+  template:
+    metadata:
+      labels:
+        app: addcap-good-replicationcontroller
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE, CAP_CHOWN]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [CAP_CHOWN]
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: addcap-bad-replicationcontroller
+spec:
+  selector:
+    app: addcap-bad-replicationcontroller
+  template:
+    metadata:
+      labels:
+        app: addcap-bad-replicationcontroller
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [SYS_ADMIN]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: addcap-good-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE, CAP_CHOWN]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [CAP_CHOWN]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: addcap-bad-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: app
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [NET_BIND_SERVICE]
+      initContainers:
+      - name: init
+        image: busybox:1.36
+        securityContext:
+          capabilities:
+            add: [SYS_ADMIN]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: addcap-good-cronjob
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: app
+            image: busybox:1.36
+            securityContext:
+              capabilities:
+                add: [NET_BIND_SERVICE, CAP_CHOWN]
+          initContainers:
+          - name: init
+            image: busybox:1.36
+            securityContext:
+              capabilities:
+                add: [CAP_CHOWN]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: addcap-bad-cronjob
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: app
+            image: busybox:1.36
+            securityContext:
+              capabilities:
+                add: [NET_BIND_SERVICE]
+          initContainers:
+          - name: init
+            image: busybox:1.36
+            securityContext:
+              capabilities:
+                add: [SYS_ADMIN]

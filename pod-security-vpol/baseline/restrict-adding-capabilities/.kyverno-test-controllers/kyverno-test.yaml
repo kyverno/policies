@@ -1,0 +1,93 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-adding-capabilities-controllers
+policies:
+- ../restrict-adding-capabilities.yaml
+resources:
+- resources.yaml
+results:
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-good-deployment
+  result: pass
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-bad-deployment
+  result: fail
+- isValidatingPolicy: true
+  kind: DaemonSet
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-good-daemonset
+  result: pass
+- isValidatingPolicy: true
+  kind: DaemonSet
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-bad-daemonset
+  result: fail
+- isValidatingPolicy: true
+  kind: StatefulSet
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-good-statefulset
+  result: pass
+- isValidatingPolicy: true
+  kind: StatefulSet
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-bad-statefulset
+  result: fail
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-good-replicaset
+  result: pass
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-bad-replicaset
+  result: fail
+- isValidatingPolicy: true
+  kind: ReplicationController
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-good-replicationcontroller
+  result: pass
+- isValidatingPolicy: true
+  kind: ReplicationController
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-bad-replicationcontroller
+  result: fail
+- isValidatingPolicy: true
+  kind: Job
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-good-job
+  result: pass
+- isValidatingPolicy: true
+  kind: Job
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-bad-job
+  result: fail
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-good-cronjob
+  result: pass
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: restrict-adding-capabilities
+  resources:
+  - addcap-bad-cronjob
+  result: fail
