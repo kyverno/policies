@@ -25,7 +25,7 @@ spec:
             kubectl -n kyverno patch configmap kyverno --type=merge --patch-file .replicaset-resource-filters.json
             kubectl -n kyverno rollout restart deployment/kyverno-admission-controller
             kubectl -n kyverno rollout status deployment/kyverno-admission-controller --timeout=180s
-            echo '{"apiVersion":"policies.kyverno.io/v1","kind":"MutatingPolicy","metadata":{"name":"replicaset-admission-probe"},"spec":{"matchConstraints":{"resourceRules":[{"apiGroups":[""],"apiVersions":["v1"],"operations":["CREATE"],"resources":["configmaps"]}]},"matchConditions":[{"name":"never","expression":"false"}],"mutations":[{"patchType":"JSONPatch","jsonPatch":{"expression":"[]"}}]}}' | kubectl apply -f -
+            for attempt in $(seq 1 60); do echo '{"apiVersion":"policies.kyverno.io/v1","kind":"MutatingPolicy","metadata":{"name":"replicaset-admission-probe"},"spec":{"matchConstraints":{"resourceRules":[{"apiGroups":[""],"apiVersions":["v1"],"operations":["CREATE"],"resources":["configmaps"]}]},"matchConditions":[{"name":"never","expression":"false"}],"mutations":[{"patchType":"JSONPatch","jsonPatch":{"expression":"[]"}}]}}' | kubectl apply -f - && break; sleep 2; done
             kubectl wait mutatingpolicies.policies.kyverno.io/replicaset-admission-probe --for=jsonpath='{.status.conditionStatus.ready}'=true --timeout=120s
             kubectl delete mutatingpolicies.policies.kyverno.io/replicaset-admission-probe --ignore-not-found
           fi
