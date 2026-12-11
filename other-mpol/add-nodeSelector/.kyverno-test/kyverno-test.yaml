@@ -7,6 +7,7 @@ policies:
 resources:
 - resource.yaml
 - exception-resource.yaml
+- ../.chainsaw-test/podcontroller-resources.yaml
 exceptions:
 - exception.yaml
 results:
@@ -21,4 +22,32 @@ results:
   policy: add-nodeselector
   resources: [exception-pod]
   result: skip
+  isMutatingPolicy: true
+- kind: Deployment
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-nodeselector
+  resources:
+  - deployment01
+  result: pass
+  isMutatingPolicy: true
+- kind: CronJob
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-nodeselector
+  resources:
+  - cronjob01
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicaSet
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-nodeselector
+  resources:
+  - replicaset01
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicationController
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-nodeselector
+  resources:
+  - replicationcontroller01
+  result: pass
   isMutatingPolicy: true

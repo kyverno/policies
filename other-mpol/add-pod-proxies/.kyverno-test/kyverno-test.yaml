@@ -7,6 +7,7 @@ policies:
 resources:
 - resource.yaml
 - resource-exception.yaml
+- ../.chainsaw-test/podcontroller-resources.yaml
 exceptions:
 - exceptions.yaml
 results:
@@ -29,5 +30,33 @@ results:
   policy: add-pod-proxies
   resources:
   - image-exception-pod
+  result: pass
+  isMutatingPolicy: true
+- kind: Deployment
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-pod-proxies
+  resources:
+  - deployment01
+  result: pass
+  isMutatingPolicy: true
+- kind: CronJob
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-pod-proxies
+  resources:
+  - cronjob01
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicaSet
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-pod-proxies
+  resources:
+  - replicaset01
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicationController
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-pod-proxies
+  resources:
+  - replicationcontroller01
   result: pass
   isMutatingPolicy: true
