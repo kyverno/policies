@@ -68,3 +68,29 @@ spec:
       - emptyDir:
           medium: Memory
         name: vault-secret
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mydeploy-other-volume-at-secret
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+      annotations:
+        vault.k8s.corp.net/inject: enabled
+    spec:
+      containers:
+      - image: nginx:latest
+        name: nginx
+        volumeMounts:
+        - mountPath: /secret
+          name: config
+      volumes:
+      - emptyDir: {}
+        name: config

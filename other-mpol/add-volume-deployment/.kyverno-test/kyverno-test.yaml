@@ -28,3 +28,10 @@ results:
   - mydeploy-already-mutated
   result: pass
   isMutatingPolicy: true
+- kind: Deployment
+  patchedResources: patchedResource.yaml
+  policy: add-volume
+  resources:
+  - mydeploy-other-volume-at-secret
+  result: pass
+  isMutatingPolicy: true
