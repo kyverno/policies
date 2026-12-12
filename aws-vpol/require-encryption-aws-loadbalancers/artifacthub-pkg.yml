@@ -1,0 +1,37 @@
+name: require-encryption-aws-loadbalancers-vpol
+version: 1.0.0
+displayName: Require Encryption with AWS LoadBalancers in CEL expressions
+description: >-
+  Services of type LoadBalancer when deployed inside AWS have support for transport encryption if it is enabled via an annotation. This policy requires that Services of type LoadBalancer contain the annotation service.beta.kubernetes.io/aws-load-balancer-ssl-cert with some value.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/aws-vpol/require-encryption-aws-loadbalancers/require-encryption-aws-loadbalancers.yaml
+  ```
+keywords:
+  - kyverno
+  - AWS
+  - EKS Best Practices
+  - CEL Expressions
+readme: |
+  Services of type LoadBalancer when deployed inside AWS have support for transport encryption if it is enabled via an annotation. This policy requires that Services of type LoadBalancer contain the annotation service.beta.kubernetes.io/aws-load-balancer-ssl-cert with some value.
+
+  Services of any other type, including Services that leave `spec.type` unset, are not checked.
+
+  ### Fine-grained PolicyException use
+
+  Enable PolicyException support in Kyverno, reference the `ValidatingPolicy` named
+  `require-encryption-aws-loadbalancers` in `spec.policyRefs`, and narrow the exception with
+  `spec.matchConditions` using the exact request identity.
+  This policy uses a resource-scoped exception, so no `spec.images` or
+  `spec.allowedValues` entry is needed.
+  See the [tested example](https://github.com/kyverno/policies/blob/main/aws-vpol/require-encryption-aws-loadbalancers/.kyverno-test/exceptions.yaml).
+  With PolicyException support disabled, or when no exception matches, the
+  policy keeps its normal enforcement behavior.
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "AWS, EKS Best Practices in CEL"
+  kyverno/kubernetesVersion: "1.34-1.35"
+  kyverno/subject: "Service"
+digest: f7f7078b3669d0c6098985ac687cef33724d5627db68c7c5b1864c5b785ea80b
+createdAt: "2026-12-12T10:09:12Z"

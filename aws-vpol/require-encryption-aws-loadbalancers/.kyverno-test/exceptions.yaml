@@ -1,0 +1,12 @@
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: require-encryption-aws-loadbalancers-exception
+  namespace: policy-exceptions
+spec:
+  policyRefs:
+  - kind: ValidatingPolicy
+    name: require-encryption-aws-loadbalancers
+  matchConditions:
+  - name: exact-resource
+    expression: request.namespace == 'default' && request.name == 'nginx-service'
