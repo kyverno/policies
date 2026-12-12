@@ -1,0 +1,9 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata: {name: require-encryption-aws-loadbalancers-exceptions}
+policies: [../require-encryption-aws-loadbalancers.yaml]
+resources: [../.chainsaw-test/service-fail.yaml, ../.kyverno-test/edge-resources.yaml]
+exceptions: [../.kyverno-test/exceptions.yaml]
+results:
+- {isValidatingPolicy: true, policy: require-encryption-aws-loadbalancers, kind: Service, resources: [nginx-service], result: skip}
+- {isValidatingPolicy: true, policy: require-encryption-aws-loadbalancers, kind: Service, resources: [empty-cert-service, other-annotations-service], result: fail}
