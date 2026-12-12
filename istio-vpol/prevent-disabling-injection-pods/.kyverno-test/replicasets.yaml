@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: badrs01
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: badrs01
+  template:
+    metadata:
+      labels:
+        app: badrs01
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+        - name: busybox
+          image: ghcr.io/kyverno/test-busybox:1.35
+          command: ["sleep", "3600"]
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: goodrs01
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: goodrs01
+  template:
+    metadata:
+      labels:
+        app: goodrs01
+      annotations:
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+        - name: busybox
+          image: ghcr.io/kyverno/test-busybox:1.35
+          command: ["sleep", "3600"]

@@ -1,0 +1,46 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: prevent-disabling-injection-pods
+  annotations:
+    policies.kyverno.io/title: Check the Istio Sidecar Injection Annotation on Pods and Pod Templates
+    policies.kyverno.io/category: Istio in ValidatingPolicy
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kubernetes-version: "1.30+"
+    policies.kyverno.io/subject: Pod, ReplicationController, Deployment, DaemonSet, ReplicaSet, StatefulSet, Job, CronJob
+    policies.kyverno.io/description: >-
+      Reports Pods and Pod templates whose sidecar.istio.io/inject annotation
+      is set to "false". The same-named label is outside the scope of this check.
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "replicationcontrollers"]
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "daemonsets", "replicasets", "statefulsets"]
+      - apiGroups: ["batch"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["jobs", "cronjobs"]
+  variables:
+    - name: inject
+      expression: >-
+        object.kind == 'Pod'
+          ? object.metadata.?annotations[?'sidecar.istio.io/inject'].orValue('')
+          : object.kind == 'CronJob'
+            ? object.spec.?jobTemplate.?spec.?template.?metadata.?annotations[?'sidecar.istio.io/inject'].orValue('')
+            : object.spec.?template.?metadata.?annotations[?'sidecar.istio.io/inject'].orValue('')
+  validations:
+    - expression: variables.inject != 'false'
+      message: >-
+        Remove the sidecar.istio.io/inject annotation from the Pod or Pod template
+        or set it to "true".
