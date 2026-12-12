@@ -1,0 +1,41 @@
+name: prevent-disabling-injection-pods-vpol
+version: 1.0.0
+displayName: Check the Istio Sidecar Injection Annotation on Pods and Pod Templates
+description: >-
+  Reports Pods and Pod templates whose `sidecar.istio.io/inject` annotation
+  is set to `"false"`. The same-named label is outside the scope of this check.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/istio-vpol/prevent-disabling-injection-pods/prevent-disabling-injection-pods.yaml
+  ```
+keywords:
+  - kyverno
+  - Istio
+  - ValidatingPolicy
+readme: |
+  Workloads can opt out of Istio sidecar injection by setting the
+  `sidecar.istio.io/inject` annotation to `"false"` on a Pod or its template.
+  This policy reports that exact value. A missing annotation or any other
+  value passes validation.
+
+  For Deployments, DaemonSets, ReplicaSets, StatefulSets, ReplicationControllers,
+  and Jobs, the policy checks `spec.template.metadata.annotations`. For CronJobs,
+  it checks `spec.jobTemplate.spec.template.metadata.annotations`. An annotation
+  on the controller itself applies only to that controller.
+
+  Istio has deprecated this annotation in favor of the `sidecar.istio.io/inject`
+  label. The policy checks only the annotation, so a Pod that disables injection
+  through the label alone passes validation.
+
+  The policy uses `validationActions: [Audit]` by default. Kyverno reports
+  violations on creation, on updates, and during background scans without
+  blocking requests. Kyverno's default resource filters exclude ReplicaSets
+  from admission checks even though the policy matches them.
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "Istio in ValidatingPolicy"
+  kyverno/kubernetesVersion: "1.30+"
+  kyverno/subject: "Pod, ReplicationController, Deployment, DaemonSet, ReplicaSet, StatefulSet, Job, CronJob"
+digest: 95602420119615c85bcc51d37a5982efe1a799ef06dc219208068e8425deef40
+createdAt: "2026-12-12T14:04:32Z"

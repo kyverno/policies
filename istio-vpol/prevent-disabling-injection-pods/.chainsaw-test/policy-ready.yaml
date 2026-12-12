@@ -1,0 +1,10 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: prevent-disabling-injection-pods
+status:
+  conditionStatus:
+    (conditions[?type == 'RBACPermissionsGranted']):
+      - status: "True"
+    (conditions[?type == 'WebhookConfigured']):
+      - status: "True"
