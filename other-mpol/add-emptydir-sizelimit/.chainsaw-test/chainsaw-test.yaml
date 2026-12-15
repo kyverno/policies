@@ -20,3 +20,9 @@ spec:
         file: resource.yaml
     - assert:
         file: resource-mutated.yaml
+  - name: step-03-podcontroller-not-mutated
+    try:
+    - apply:
+        file: podcontroller.yaml
+    - error:
+        file: podcontroller-not-mutated.yaml

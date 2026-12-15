@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment01
+  namespace: add-emptydir-sizelimit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: deployment01
+  template:
+    metadata:
+      labels:
+        app: deployment01
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: busybox
+        image: ghcr.io/kyverno/test-busybox:1.35
+        volumeMounts:
+        - mountPath: /foo
+          name: foo
+      volumes:
+      - name: foo
+        emptyDir:
+          sizeLimit: 100Mi
