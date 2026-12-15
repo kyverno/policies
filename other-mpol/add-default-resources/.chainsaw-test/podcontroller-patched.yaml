@@ -109,3 +109,25 @@ spec:
                   memory: "100Mi"
                   cpu: "500m"
           restartPolicy: OnFailure
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: replicaset01
+  template:
+    metadata:
+      labels:
+        app: replicaset01
+    spec:
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.35
+        resources:
+          requests:
+            cpu: 100m
+            memory: 100Mi

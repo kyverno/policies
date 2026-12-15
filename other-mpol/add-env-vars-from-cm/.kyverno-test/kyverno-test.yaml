@@ -7,6 +7,7 @@ policies:
 resources:
 - resource.yaml
 - exception-resource.yaml
+- ../.chainsaw-test/podcontroller-resources.yaml
 exceptions:
 - exception.yaml
 results:
@@ -21,5 +22,19 @@ results:
   patchedResources: exception-patched.yaml
   policy: add-env-vars-from-cm
   resources: [exception-pod]
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicaSet
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-env-vars-from-cm
+  resources:
+  - replicaset01
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicationController
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-env-vars-from-cm
+  resources:
+  - replicationcontroller01
   result: pass
   isMutatingPolicy: true

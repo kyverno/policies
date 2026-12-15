@@ -59,3 +59,44 @@ spec:
           - name: pod01-02
             image: nginx:latest
           restartPolicy: OnFailure
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: busybox-rs
+  template:
+    metadata:
+      labels:
+        app: busybox-rs
+    spec:
+      initContainers:
+      - name: rs-init
+        image: nginx:latest
+      containers:
+      - name: rs-app
+        image: nginx:latest
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: replicationcontroller01
+spec:
+  replicas: 1
+  selector:
+    app: busybox-rc
+  template:
+    metadata:
+      labels:
+        app: busybox-rc
+    spec:
+      initContainers:
+      - name: rc-init
+        image: nginx:latest
+      containers:
+      - name: rc-app
+        image: nginx:latest
