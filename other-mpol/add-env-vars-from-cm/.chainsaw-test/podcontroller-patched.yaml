@@ -71,3 +71,56 @@ spec:
             - configMapRef:
                 name: nsenvvars
           restartPolicy: OnFailure
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: busybox-rs
+  template:
+    metadata:
+      labels:
+        app: busybox-rs
+    spec:
+      initContainers:
+      - name: rs-init
+        image: nginx:latest
+        envFrom:
+        - configMapRef:
+            name: nsenvvars
+      containers:
+      - name: rs-app
+        image: nginx:latest
+        envFrom:
+        - configMapRef:
+            name: nsenvvars
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: replicationcontroller01
+spec:
+  replicas: 1
+  selector:
+    app: busybox-rc
+  template:
+    metadata:
+      labels:
+        app: busybox-rc
+    spec:
+      initContainers:
+      - name: rc-init
+        image: nginx:latest
+        envFrom:
+        - configMapRef:
+            name: nsenvvars
+      containers:
+      - name: rc-app
+        image: nginx:latest
+        envFrom:
+        - configMapRef:
+            name: nsenvvars
