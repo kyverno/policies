@@ -7,6 +7,7 @@ policies:
 resources:
 - resource.yaml
 - exception-resource.yaml
+- existing-certs-resource.yaml
 exceptions:
 - exception.yaml
 results:
@@ -21,5 +22,11 @@ results:
   patchedResources: exception-patched.yaml
   policy: add-certificates-volume
   resources: [exception-pod]
+  result: pass
+  isMutatingPolicy: true
+- kind: Pod
+  patchedResources: existing-certs-patched.yaml
+  policy: add-certificates-volume
+  resources: [mypod-existing-certs]
   result: pass
   isMutatingPolicy: true
