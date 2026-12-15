@@ -22,7 +22,11 @@ spec:
     - apiGroups: ["apps"]
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
-      resources: ["deployments", "daemonsets", "statefulsets"]
+      resources: ["deployments", "daemonsets", "statefulsets", "replicasets"]
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["replicationcontrollers"]
     - apiGroups: ["batch"]
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
@@ -68,12 +72,12 @@ spec:
           )
         ) : []
 
-  # ===== DEPLOYMENTS, DAEMONSETS, STATEFULSETS =====
+  # ===== DEPLOYMENTS, DAEMONSETS, STATEFULSETS, REPLICASETS, REPLICATIONCONTROLLERS =====
   # First mutation: Remove existing ndots option if it exists
   - patchType: JSONPatch
     jsonPatch:
       expression: |
-        object.kind in ["Deployment", "DaemonSet", "StatefulSet"] && 
+        object.kind in ["Deployment", "DaemonSet", "StatefulSet", "ReplicaSet", "ReplicationController"] &&
         has(object.spec.template.spec.dnsConfig) && 
         has(object.spec.template.spec.dnsConfig.options) && 
         object.spec.template.spec.dnsConfig.options.exists(opt, opt.name == "ndots") ?
@@ -86,7 +90,7 @@ spec:
   - patchType: JSONPatch
     jsonPatch:
       expression: |
-        object.kind in ["Deployment", "DaemonSet", "StatefulSet"] ?
+        object.kind in ["Deployment", "DaemonSet", "StatefulSet", "ReplicaSet", "ReplicationController"] ?
         (has(object.spec.template.spec.dnsConfig) && has(object.spec.template.spec.dnsConfig.options) ?
           [JSONPatch{
             op: "add",
