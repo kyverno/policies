@@ -43,3 +43,42 @@ spec:
           - name: my-secret
           - name: foo-bar
           restartPolicy: OnFailure
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: replicaset01
+  template:
+    metadata:
+      labels:
+        app: replicaset01
+    spec:
+      containers:
+      - name: app
+        image: corp.reg.com/busybox:1.35
+      imagePullSecrets:
+      - name: my-secret
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: replicationcontroller01
+spec:
+  replicas: 1
+  selector:
+    app: replicationcontroller01
+  template:
+    metadata:
+      labels:
+        app: replicationcontroller01
+    spec:
+      containers:
+      - name: app
+        image: corp.reg.com/busybox:1.35
+      imagePullSecrets:
+      - name: my-secret
