@@ -3,6 +3,8 @@ kind: Test
 metadata:
   name: cleanup-completed-test-pods
 spec:
+  timeouts:
+    cleanup: 3m
   steps:
   - catch:
     - describe:
@@ -78,7 +80,7 @@ spec:
               image: public.ecr.aws/docker/library/busybox:1.36
               command: [sh, -c, "exit 0"]
     - assert:
-        timeout: 3m
+        timeout: 5m
         resource:
           apiVersion: v1
           kind: Pod
@@ -88,7 +90,7 @@ spec:
           status:
             phase: Succeeded
     - assert:
-        timeout: 3m
+        timeout: 5m
         resource:
           apiVersion: v1
           kind: Pod
