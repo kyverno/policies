@@ -2,7 +2,17 @@ name: verify-sbom-cyclonedx
 version: 1.0.0
 displayName: Verify CycloneDX SBOM (Keyless)
 description: >-
-  Software Bill of Materials (SBOM) provides details on the composition of a given container image and may be represented in a couple different standards. Having an SBOM can be important to ensuring images are built using verified processes. This policy verifies that an image has an SBOM in CycloneDX format and was signed by the expected subject and issuer when produced through GitHub Actions and using Cosign's keyless signing. It requires configuration based upon your own values.
+  Software Bill of Materials (SBOM) provides details on the composition of a given
+  container image and may be represented in a couple different standards.
+  Having an SBOM can be important to ensuring images are built using verified
+  processes. This policy verifies that an image has an SBOM in CycloneDX format
+  and was signed by the expected subject and issuer when produced through GitHub Actions
+  and using Cosign's keyless signing. The attestation predicate type is
+  https://cyclonedx.org/bom, which is what cosign attest --type cyclonedx writes,
+  and bomFormat is read from the in-toto predicate.
+  It requires configuration based upon your own values.
+  Audit mode reports validation failures without blocking workloads.
+  failurePolicy Ignore keeps a webhook timeout or registry error from blocking admission.
 install: |-
   ```shell
   kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/other-ivpol/verify-sbom-cyclonedx/verify-sbom-cyclonedx.yaml
@@ -11,14 +21,27 @@ keywords:
   - kyverno
   - Software Supply Chain Security
 readme: |
-  Software Bill of Materials (SBOM) provides details on the composition of a given container image and may be represented in a couple different standards. Having an SBOM can be important to ensuring images are built using verified processes. This policy verifies that an image has an SBOM in CycloneDX format and was signed by the expected subject and issuer when produced through GitHub Actions and using Cosign's keyless signing. It requires configuration based upon your own values.
+  Software Bill of Materials (SBOM) provides details on the composition of a given
+  container image and may be represented in a couple different standards.
+  Having an SBOM can be important to ensuring images are built using verified
+  processes. This policy verifies that an image has an SBOM in CycloneDX format
+  and was signed by the expected subject and issuer when produced through GitHub Actions
+  and using Cosign's keyless signing. The attestation predicate type is
+  https://cyclonedx.org/bom, which is what cosign attest --type cyclonedx writes,
+  and bomFormat is read from the in-toto predicate.
+  It requires configuration based upon your own values.
+  Audit mode reports validation failures without blocking workloads.
+  failurePolicy Ignore keeps a webhook timeout or registry error from blocking admission.
 
-  The policy checks regular, init, and ephemeral container images that match the glob. Ephemeral containers are checked on updates to the `pods/ephemeralcontainers` subresource. Background evaluation is disabled, so only admission requests are checked. Audit mode reports failures without blocking workloads.
+  The policy checks regular, init, and ephemeral container images that match the glob.
+  Pods and pods/ephemeralcontainers are one resource rule so Kyverno 1.20 keeps autogen
+  for Deployments and other Pod controllers. Background evaluation is disabled, so only
+  admission requests are checked. Requires Kyverno 1.20.
 
   Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
 annotations:
   kyverno/category: "Software Supply Chain Security"
   kyverno/kubernetesVersion: "1.35"
   kyverno/subject: "Pod"
-digest: 79d4d21d0426c81a96e377d192cca12066c4b934df376faf0beb4d0107a6d475
+digest: 9570b8f833b1a6ed42cc86c452d7999f178c0fba3bc872f9c3f4241cbafb04f4
 createdAt: "2026-11-10T04:41:53Z"
