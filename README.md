@@ -114,6 +114,8 @@ Anyone and everyone is welcome to write and contribute Kyverno policies! We have
 
 * When updating a policy already in the library, calculate the new sha256 sum of the changed policy and update the `artifacthub-pkg.yml` file's `digest` field with this value. This is to ensure Artifact Hub picks up the changes once merged. Note that because of validation checks in Kyverno's CI processes, it expects the digest to have been generated on a Linux system. Due to the differences of control characters, a digest generated from a Windows system may be different from that generated in Linux.
 
+* Every PR must close an open issue that is out of triage. Add `Closes #1234` (or `Fixes` or `Resolves`) to the PR description, or link the issue from the **Development** section of the PR sidebar. New issues get the `triage` label; a PR that links an issue with a `triage` or `triage:*` label is closed automatically. Ask a maintainer to triage the issue before you open a PR. The `PR linked issue` check enforces this.
+
 Once your policy is written within these guidelines and tested, please open a standard PR against the `main` branch of kyverno/policies. In order for a policy to make it to the website's [policies page](https://kyverno.io/policies/), it must first be committed to the `main` branch in this repo. Following that, an administrator will render these policies to produce Markdown files in a second PR. You do not need to worry about this process, however.
 
 The following `ValidatingPolicy` illustrates the API, annotations, resource matching,
