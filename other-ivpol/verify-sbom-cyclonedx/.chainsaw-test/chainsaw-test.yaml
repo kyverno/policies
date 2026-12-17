@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: verify-sbom-cyclonedx
+spec:
+  steps:
+  - name: install-and-enforce-policy
+    try:
+    - apply:
+        file: ../verify-sbom-cyclonedx.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ImageValidatingPolicy
+          metadata:
+            name: verify-sbom-cyclonedx
+          spec:
+            validationActions: [Deny]
+            failurePolicy: Fail
+            matchImageReferences:
+            - glob: ghcr.io/kyverno/test-verify-image:*
+    - assert:
+        file: policy-ready.yaml
+  - name: allow-non-matching-image
+    try:
+    - create:
+        file: good-pod.yaml
+        timeout: 60s
+  - name: deny-matching-image-without-attestation
+    try:
+    - create:
+        file: bad-pod.yaml
+        timeout: 60s
+        expect:
+        - check:
+            (contains($error, 'Policy verify-sbom-cyclonedx failed') && contains($error, 'A CycloneDX SBOM attestation signed by the expected subject and issuer is required.')): true
+  - name: deny-matching-init-container-without-attestation
+    try:
+    - create:
+        file: bad-init-pod.yaml
+        timeout: 60s
+        expect:
+        - check:
+            (contains($error, 'Policy verify-sbom-cyclonedx failed') && contains($error, 'A CycloneDX SBOM attestation signed by the expected subject and issuer is required.')): true
+  - name: deny-matching-ephemeral-container-without-attestation
+    try:
+    - script:
+        timeout: 60s
+        content: |
+          exec bash -euo pipefail <<'EOF'
+          if output=$(kubectl patch pod good-pod -n "$NAMESPACE" --subresource=ephemeralcontainers --type=merge -p '{"spec":{"ephemeralContainers":[{"name":"debugger","image":"ghcr.io/kyverno/test-verify-image:unsigned"}]}}' 2>&1); then
+            printf '%s\n' "$output"
+            echo "Expected the ephemeral container without an attestation to be rejected" >&2
+            exit 1
+          fi
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -F 'Policy verify-sbom-cyclonedx failed'
+          printf '%s\n' "$output" | grep -F 'A CycloneDX SBOM attestation signed by the expected subject and issuer is required.'
+          EOF
+  - name: check-pod-controllers
+    try:
+    - apply:
+        file: good-deployment.yaml
+    - apply:
+        file: bad-deployment.yaml
+        expect:
+        - check:
+            (contains($error, 'Policy verify-sbom-cyclonedx failed') && contains($error, 'A CycloneDX SBOM attestation signed by the expected subject and issuer is required.')): true
+  - name: allow-standard-cyclonedx-attestation
+    try:
+    - script:
+        timeout: 240s
+        content: |
+          exec bash -euo pipefail <<'EOF'
+          command -v cosign >/dev/null
+          command -v docker >/dev/null
+          command -v kubectl >/dev/null
+          command -v jq >/dev/null
+
+          workdir=$(mktemp -d)
+          trap 'rm -rf "$workdir"' EXIT
+
+          export COSIGN_PASSWORD=chainsaw-test
+          cosign generate-key-pair --output-key-prefix "$workdir/cosign"
+
+          id="kvsbom${RANDOM}${RANDOM}"
+          # Tags of one digest share attestations, so the SPDX statement must
+          # be on a different image. ttl.sh tag values are the retention period
+          # and the policy glob matches every tag in this repository.
+          repo="ttl.sh/${id}"
+          good="${repo}:1h"
+          bad="${repo}:2h"
+
+          printf 'FROM scratch\nCOPY marker /marker\n' > "$workdir/Dockerfile"
+          printf 'cyclonedx\n' > "$workdir/marker"
+          docker build -t "$good" "$workdir"
+          docker push "$good"
+          printf 'spdx\n' > "$workdir/marker"
+          docker build -t "$bad" "$workdir"
+          docker push "$bad"
+
+          cat > "$workdir/good.json" <<'JSON'
+          {
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.5",
+            "version": 1,
+            "components": []
+          }
+          JSON
+          cat > "$workdir/bad.json" <<'JSON'
+          {
+            "bomFormat": "SPDX",
+            "specVersion": "1.5",
+            "version": 1,
+            "components": []
+          }
+          JSON
+
+          cosign attest --yes --key "$workdir/cosign.key" --type cyclonedx --predicate "$workdir/good.json" --tlog-upload=false "$good"
+          cosign attest --yes --key "$workdir/cosign.key" --type cyclonedx --predicate "$workdir/bad.json" --tlog-upload=false "$bad"
+
+          key=$(cat "$workdir/cosign.pub")
+          glob="${repo}:*"
+          kubectl get imagevalidatingpolicy.policies.kyverno.io verify-sbom-cyclonedx -o json \
+            | jq --arg key "$key" --arg glob "$glob" '
+                del(.status)
+                | del(.metadata.managedFields, .metadata.resourceVersion, .metadata.uid, .metadata.generation, .metadata.creationTimestamp)
+                | del(.metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"])
+                | .spec.matchImageReferences = [{"glob": $glob}]
+                | .spec.attestors = [{
+                    "name": "cosign",
+                    "cosign": {
+                      "key": {"data": $key}
+                    }
+                  }]
+              ' | kubectl apply -f -
+
+          ready=false
+          for _ in $(seq 1 30); do
+            if [ "$(kubectl get imagevalidatingpolicy.policies.kyverno.io verify-sbom-cyclonedx -o jsonpath='{.status.conditionStatus.ready}')" = "true" ]; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            kubectl get imagevalidatingpolicy.policies.kyverno.io verify-sbom-cyclonedx -o yaml >&2
+            echo "policy was not ready after switching to the standard CycloneDX attestor" >&2
+            exit 1
+          fi
+
+          cat > "$workdir/good-pod.yaml" <<YAML
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: cyclonedx-good
+            namespace: ${NAMESPACE}
+          spec:
+            restartPolicy: Never
+            nodeSelector:
+              kyverno.io/no-schedule: "true"
+            containers:
+            - name: app
+              image: ${good}
+          YAML
+          if ! kubectl apply -f "$workdir/good-pod.yaml"; then
+            echo "expected a standard cosign CycloneDX attestation to be admitted" >&2
+            exit 1
+          fi
+
+          cat > "$workdir/bad-pod.yaml" <<YAML
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: cyclonedx-wrong-format
+            namespace: ${NAMESPACE}
+          spec:
+            restartPolicy: Never
+            nodeSelector:
+              kyverno.io/no-schedule: "true"
+            containers:
+            - name: app
+              image: ${bad}
+          YAML
+          if output=$(kubectl apply -f "$workdir/bad-pod.yaml" 2>&1); then
+            printf '%s\n' "$output"
+            echo "expected a CycloneDX attestation with the wrong bomFormat to be rejected" >&2
+            exit 1
+          fi
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -F 'The attested SBOM must be in CycloneDX format.'
+          EOF

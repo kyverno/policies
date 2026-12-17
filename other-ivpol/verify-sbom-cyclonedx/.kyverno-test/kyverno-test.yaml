@@ -1,0 +1,15 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: verify-sbom-cyclonedx
+policies:
+- ../verify-sbom-cyclonedx.yaml
+resources:
+- resources.yaml
+results:
+- isImageValidatingPolicy: true
+  kind: Pod
+  policy: verify-sbom-cyclonedx
+  resources:
+  - non-matching
+  result: pass
