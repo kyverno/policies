@@ -1,0 +1,34 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: enforce-strict-mtls
+policies:
+- ../enforce-strict-mtls.yaml
+resources:
+- ../.chainsaw-test/pa-bad01.yaml
+- ../.chainsaw-test/pa-bad02.yaml
+- ../.chainsaw-test/pa-bad03.yaml
+- ../.chainsaw-test/pa-good.yaml
+- pa-v1.yaml
+results:
+- isValidatingPolicy: true
+  kind: PeerAuthentication
+  policy: enforce-strict-mtls
+  resources:
+  - pa-bad01
+  - pa-bad02
+  - pa-bad03
+  - pa-v1-permissive
+  result: fail
+- isValidatingPolicy: true
+  kind: PeerAuthentication
+  policy: enforce-strict-mtls
+  resources:
+  - good-pa-no-spec
+  - good-pa01
+  - good-pa02
+  - good-pa03
+  - good-pa04
+  - good-pa05
+  - pa-v1-strict
+  result: pass
