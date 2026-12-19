@@ -1,0 +1,59 @@
+name: disallow-ack-rds-public-access-vpol
+version: 1.0.0
+displayName: Disallow Public Access for ACK RDS DBInstance
+description: >-
+  ACK RDS DBInstance resources must explicitly set spec.publiclyAccessible to
+  false. Public and omitted values fail validation. Violations are reported in
+  Audit mode by default.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/ack-vpol/disallow-ack-rds-public-access/rbac.yaml
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/ack-vpol/disallow-ack-rds-public-access/disallow-ack-rds-public-access.yaml
+  ```
+keywords:
+  - kyverno
+  - AWS
+  - ACK
+  - RDS
+  - ValidatingPolicy
+readme: |
+  This policy checks ACK RDS `DBInstance` resources on creation and update.
+  It also evaluates existing resources in the background.
+
+  `spec.publiclyAccessible` must be explicitly set to `false`. A value of
+  `true` fails validation. An omitted value also fails because the AWS default
+  can depend on the DB subnet group and VPC configuration.
+
+  Install the ACK RDS controller and its `DBInstance` CRD before this policy.
+  The policy uses `validationActions: [Audit]` by default, so violations are
+  reported without blocking requests. Change it to `Deny` only after reviewing
+  the impact in your cluster.
+
+  ### Fine-grained PolicyException use
+
+  Enable PolicyException support in Kyverno, reference the `ValidatingPolicy`
+  named `disallow-ack-rds-public-access` in `spec.policyRefs`, and narrow the
+  exception with `spec.matchConditions` to the exact namespace and name. Use
+  `publiclyAccessible:true` in `spec.allowedValues` for that approved resource.
+  Record the owner, reason, and review date in annotations. See the
+  [tested example](https://github.com/kyverno/policies/blob/main/ack-vpol/disallow-ack-rds-public-access/.chainsaw-test/exception.yaml).
+  With PolicyException support disabled, or when no exception matches, the
+  policy keeps its normal enforcement behavior.
+
+  The install command first applies `rbac.yaml`. It grants Kyverno read access
+  to ACK RDS `dbinstances` through aggregated ClusterRoles. This access supports
+  admission and background reporting for the custom resource.
+
+  This policy maps to AWS Security Hub control RDS.2:
+  https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html
+
+  The ACK RDS controller is documented at:
+  https://github.com/aws-controllers-k8s/rds-controller
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "AWS ACK in CEL"
+  kyverno/kubernetesVersion: "1.30+"
+  kyverno/subject: "DBInstance"
+digest: 55e6d35e24e99bf7794a606f2cb2573953ef6254d20762126a4058c5d5b97559
+createdAt: "2026-12-19T21:46:54Z"

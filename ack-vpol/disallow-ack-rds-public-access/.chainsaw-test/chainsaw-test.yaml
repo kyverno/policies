@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-ack-rds-public-access
+spec:
+  template: false
+  steps:
+    - name: install-test-crd-rbac
+      try:
+        - assert:
+            file: crd-assert.yaml
+        - apply:
+            file: ../rbac.yaml
+    - name: install-audit-policy
+      try:
+        - apply:
+            file: ../disallow-ack-rds-public-access.yaml
+        - assert:
+            file: policy-ready.yaml
+    - name: audit-allows-invalid-resource
+      try:
+        - apply:
+            file: bad-public-dbinstance.yaml
+        - apply:
+            file: bad-omitted-dbinstance.yaml
+        - delete:
+            ref:
+              apiVersion: rds.services.k8s.aws/v1alpha1
+              kind: DBInstance
+              name: bad-ack-rds01
+              namespace: default
+        - delete:
+            ref:
+              apiVersion: rds.services.k8s.aws/v1alpha1
+              kind: DBInstance
+              name: bad-ack-rds02
+              namespace: default
+    - name: enable-deny-for-admission-checks
+      try:
+        # Change only the installed test policy; the shipped policy stays Audit.
+        - patch:
+            resource:
+              apiVersion: policies.kyverno.io/v1
+              kind: ValidatingPolicy
+              metadata:
+                name: disallow-ack-rds-public-access
+              spec:
+                validationActions: [Deny]
+        - assert:
+            file: policy-ready.yaml
+        - sleep:
+            duration: 5s
+    - name: allow-private-resource
+      try:
+        - apply:
+            file: good-dbinstance.yaml
+        - assert:
+            file: good-dbinstance.yaml
+    - name: deny-public-resource
+      try:
+        - apply:
+            file: bad-public-dbinstance.yaml
+            expect:
+              - check:
+                  (contains($error, 'Policy disallow-ack-rds-public-access failed') && contains($error, 'must set spec.publiclyAccessible to false')): true
+    - name: deny-omitted-resource
+      try:
+        - apply:
+            file: bad-omitted-dbinstance.yaml
+            expect:
+              - check:
+                  "(contains($error, 'Policy disallow-ack-rds-public-access failed') && contains($error, 'Found publiclyAccessible: true'))": true
+    - name: exact-exception
+      try:
+        - apply:
+            file: exception.yaml
+        - apply:
+            file: exception-dbinstance.yaml
+        - assert:
+            file: exception-dbinstance.yaml
+        - delete:
+            file: exception.yaml
+        - apply:
+            file: exception-dbinstance.yaml
+            expect:
+              - check:
+                  (contains($error, 'Policy disallow-ack-rds-public-access failed')): true
+    - name: deny-public-update
+      try:
+        - patch:
+            resource:
+              apiVersion: rds.services.k8s.aws/v1alpha1
+              kind: DBInstance
+              metadata:
+                name: good-ack-rds01
+                namespace: default
+              spec:
+                publiclyAccessible: true
+            expect:
+              - check:
+                  (contains($error, 'Policy disallow-ack-rds-public-access failed')): true
