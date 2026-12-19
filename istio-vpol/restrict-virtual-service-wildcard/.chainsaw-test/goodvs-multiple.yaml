@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: goodvs-multiple
+spec:
+  hosts:
+    - "foo.com"
+    - "bar.com"
+  gateways:
+    - bookinfo-gateway
+  http:
+    - route:
+        - destination:
+            host: productpage
+            port:
+              number: 9080
