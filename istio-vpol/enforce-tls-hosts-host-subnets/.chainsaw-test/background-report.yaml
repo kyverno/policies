@@ -1,0 +1,10 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  kind: DestinationRule
+  name: dr-background
+(results[?policy == 'enforce-tls-hosts-host-subnets']):
+  - source: KyvernoValidatingPolicy
+    result: fail
+    properties:
+      process: background scan

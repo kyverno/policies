@@ -1,0 +1,31 @@
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: bad-dr-v1
+spec:
+  host: ratings.prod.svc.cluster.local
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+    portLevelSettings:
+      - port:
+          number: 8080
+        tls:
+          mode: DISABLE
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: good-dr-v1
+spec:
+  host: ratings.prod.svc.cluster.local
+  trafficPolicy:
+    portLevelSettings: null
+  subsets:
+    - name: stable
+      trafficPolicy:
+        portLevelSettings:
+          - port:
+              number: 8080
+            tls:
+              mode: ISTIO_MUTUAL
