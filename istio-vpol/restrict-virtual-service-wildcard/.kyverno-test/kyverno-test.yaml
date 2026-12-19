@@ -1,0 +1,31 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-virtual-service-wildcard
+policies:
+  - ../restrict-virtual-service-wildcard.yaml
+resources:
+  - ../.chainsaw-test/badvs.yaml
+  - ../.chainsaw-test/badvs-mixed.yaml
+  - ../.chainsaw-test/badvs-all.yaml
+  - ../.chainsaw-test/goodvs.yaml
+  - ../.chainsaw-test/goodvs-multiple.yaml
+  - optional-hosts.yaml
+results:
+  - isValidatingPolicy: true
+    kind: VirtualService
+    policy: restrict-virtual-service-wildcard
+    resources:
+      - badvs
+      - badvs-mixed
+      - badvs-all
+    result: fail
+  - isValidatingPolicy: true
+    kind: VirtualService
+    policy: restrict-virtual-service-wildcard
+    resources:
+      - goodvs
+      - goodvs-multiple
+      - goodvs-omitted
+      - goodvs-empty
+    result: pass

@@ -1,0 +1,35 @@
+name: restrict-virtual-service-wildcard-vpol
+version: 1.0.0
+displayName: Restrict Istio VirtualService Wildcard Hosts in ValidatingPolicy
+description: >-
+  Reports Istio VirtualServices that contain a wildcard in any entry of
+  spec.hosts when the resource is created or updated.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/istio-vpol/restrict-virtual-service-wildcard/restrict-virtual-service-wildcard.yaml
+  ```
+keywords:
+  - kyverno
+  - Istio
+  - ValidatingPolicy
+readme: |
+  This policy checks every entry in `spec.hosts` when an Istio `VirtualService`
+  is created or updated. A single host containing `*`, such as `*.example.com`,
+  fails validation even if the other hosts are explicit. An omitted or empty
+  host list passes this check.
+
+  In Audit mode, Kyverno reports violations and allows the request.
+  Background scans are disabled, so existing resources are checked only
+  when updated.
+
+  Install the Istio VirtualService CRD and apply the supplied RBAC before
+  installing the policy. The roles grant Kyverno's admission and reports
+  controllers `get`, `list`, and `watch` on `virtualservices` in `networking.istio.io`.
+
+  Run `kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/istio-vpol/restrict-virtual-service-wildcard/.chainsaw-test/rbac.yaml` to install the roles.
+annotations:
+  kyverno/category: "Istio in ValidatingPolicy"
+  kyverno/kubernetesVersion: "1.30+"
+  kyverno/subject: "VirtualService"
+digest: ceb1718fc8163fdccee10615148aeb0d3808c0a5cdae67cc719863691b763492
+createdAt: "2026-12-19T10:20:46Z"

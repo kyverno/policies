@@ -1,0 +1,30 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-virtual-service-wildcard
+  annotations:
+    policies.kyverno.io/title: Restrict Istio VirtualService Wildcard Hosts in ValidatingPolicy
+    policies.kyverno.io/category: Istio in ValidatingPolicy
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kubernetes-version: "1.30+"
+    policies.kyverno.io/subject: VirtualService
+    policies.kyverno.io/description: >-
+      Wildcard hosts can cause an Istio VirtualService to route traffic intended
+      for other applications. This policy reports any VirtualService with a
+      wildcard character in spec.hosts.
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["networking.istio.io"]
+        apiVersions: ["v1", "v1beta1", "v1alpha3"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["virtualservices"]
+  validations:
+    - expression: >-
+        object.spec.?hosts.orValue([]).all(h, !h.contains('*'))
+      message: "Wildcards are not allowed in spec.hosts. List each hostname explicitly."
