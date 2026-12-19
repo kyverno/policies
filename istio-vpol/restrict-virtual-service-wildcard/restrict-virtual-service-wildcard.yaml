@@ -26,5 +26,5 @@ spec:
         resources: ["virtualservices"]
   validations:
     - expression: >-
-        object.spec.?hosts.orValue([]).all(h, !h.contains('*'))
+        object.?spec.?hosts.orValue([]).all(h, !h.contains('*'))
       message: "Wildcards are not allowed in spec.hosts. List each hostname explicitly."
