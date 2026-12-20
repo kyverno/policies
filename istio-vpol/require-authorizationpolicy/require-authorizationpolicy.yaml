@@ -27,7 +27,7 @@ spec:
     - name: authorizationPolicies
       expression: >-
         resource.List('security.istio.io/v1beta1', 'authorizationpolicies',
-          object.metadata.name).items.orValue([])
+          object.metadata.name).?items.orValue([])
   validations:
     - expression: "variables.authorizationPolicies.size() > 0"
       message: "The Namespace must contain at least one Istio AuthorizationPolicy."
