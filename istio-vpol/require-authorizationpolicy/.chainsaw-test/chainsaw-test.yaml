@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-authorizationpolicy
+spec:
+  steps:
+    - name: prepare-existing-namespaces
+      try:
+        - assert:
+            resource:
+              apiVersion: apiextensions.k8s.io/v1
+              kind: CustomResourceDefinition
+              metadata:
+                name: authorizationpolicies.security.istio.io
+              spec:
+                (versions[?name == 'v1beta1']):
+                  - served: true
+        - apply:
+            file: rbac.yaml
+        - apply:
+            file: ../.kyverno-test/resource.yaml
+        - apply:
+            resource:
+              apiVersion: security.istio.io/v1beta1
+              kind: AuthorizationPolicy
+              metadata:
+                name: default-deny
+                namespace: istio-reqauthzpol-good-ns
+              spec: {}
+
+    - name: check-existing-namespaces-in-background
+      try:
+        - apply:
+            file: ../require-authorizationpolicy.yaml
+        - assert:
+            file: policy-ready.yaml
+        - assert:
+            file: good-report.yaml
+            timeout: 2m
+        - assert:
+            file: bad-report.yaml
+            timeout: 2m
+
+    - name: audit-allows-namespace-without-authorizationpolicy
+      try:
+        - create:
+            resource:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: istio-reqauthzpol-audit-ns
+        - assert:
+            file: audit-fail-report.yaml
+
+    - name: recheck-namespace-after-adding-authorizationpolicy
+      try:
+        - apply:
+            resource:
+              apiVersion: security.istio.io/v1beta1
+              kind: AuthorizationPolicy
+              metadata:
+                name: allow-read
+                namespace: istio-reqauthzpol-audit-ns
+              spec:
+                rules:
+                  - to:
+                      - operation:
+                          methods: ["GET"]
+        - patch:
+            resource:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: istio-reqauthzpol-audit-ns
+                labels:
+                  authorizationpolicy-added: "true"
+        - assert:
+            file: audit-pass-report.yaml
+        - assert:
+            file: bad-report.yaml

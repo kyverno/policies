@@ -1,0 +1,10 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  apiVersion: v1
+  kind: Namespace
+  name: istio-reqauthzpol-bad-ns
+(results[?policy == 'require-authorizationpolicy']):
+  - result: fail
+    source: KyvernoValidatingPolicy
+    message: "The Namespace must contain at least one Istio AuthorizationPolicy."

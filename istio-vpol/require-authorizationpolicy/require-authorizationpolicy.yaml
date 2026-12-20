@@ -1,0 +1,33 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-authorizationpolicy
+  annotations:
+    policies.kyverno.io/title: Require Istio AuthorizationPolicy in ValidatingPolicy
+    policies.kyverno.io/category: Istio in ValidatingPolicy
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kubernetes-version: "1.30+"
+    policies.kyverno.io/subject: Namespace
+    policies.kyverno.io/description: >-
+      This policy reports Namespaces that contain no Istio AuthorizationPolicy.
+      It checks only for the presence of a policy and does not evaluate its rules.
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  variables:
+    - name: authorizationPolicies
+      expression: >-
+        resource.List('security.istio.io/v1beta1', 'authorizationpolicies',
+          object.metadata.name).items.orValue([])
+  validations:
+    - expression: "variables.authorizationPolicies.size() > 0"
+      message: "The Namespace must contain at least one Istio AuthorizationPolicy."
