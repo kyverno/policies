@@ -6,6 +6,7 @@ policies:
 - ../add-default-resources.yaml
 resources:
 - resource.yaml
+- ../.chainsaw-test/podcontroller-resources.yaml
 results:
 - kind: Pod
   patchedResources: patchedResource1.yaml
@@ -26,5 +27,12 @@ results:
   policy: add-default-resources
   resources:
   - nginx-demo2
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicaSet
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-default-resources
+  resources:
+  - replicaset01
   result: pass
   isMutatingPolicy: true

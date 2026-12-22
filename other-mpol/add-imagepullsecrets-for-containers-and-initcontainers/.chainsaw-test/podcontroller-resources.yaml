@@ -51,3 +51,44 @@ spec:
           imagePullSecrets:
           - name: foo-bar
           restartPolicy: OnFailure
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: replicaset01
+  template:
+    metadata:
+      labels:
+        app: replicaset01
+    spec:
+      initContainers:
+      - name: init
+        image: corp.reg.com/busybox:1.35
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.35
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: replicationcontroller01
+spec:
+  replicas: 1
+  selector:
+    app: replicationcontroller01
+  template:
+    metadata:
+      labels:
+        app: replicationcontroller01
+    spec:
+      initContainers:
+      - name: init
+        image: ghcr.io/kyverno/test-busybox:1.35
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.35

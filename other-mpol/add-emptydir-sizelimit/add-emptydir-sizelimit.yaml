@@ -16,32 +16,34 @@ metadata:
       This can quickly overrun a Node and may result in a denial of service for other
       workloads. This policy adds a sizeLimit field to all Pods mounting emptyDir
       volumes, if not present, and sets it to 100Mi.
-spec: 
+spec:
+  autogen:
+    podControllers:
+      controllers: []
   matchConstraints:
     resourceRules:
     - apiGroups: [""]
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
       resources: ["pods"]
+  matchConditions:
+  - name: has-volumes
+    expression: has(object.spec.volumes)
   mutations:
   - patchType: ApplyConfiguration
     applyConfiguration:
       expression: >-
           Object{
             spec: Object.spec{
-              volumes: (
-                has(object.spec.volumes)
-                ? object.spec.volumes.map(v,
-                    has(v.emptyDir)
-                    ? Object.spec.volumes{
-                        name: v.name,
-                        emptyDir: Object.spec.volumes.emptyDir{
-                          sizeLimit: has(v.emptyDir.sizeLimit) ? v.emptyDir.sizeLimit : "100Mi"
-                        }
-                      }
-                    : v
-                  )
-                : object.spec.volumes
+              volumes: object.spec.volumes.map(v,
+                has(v.emptyDir)
+                ? Object.spec.volumes{
+                    name: v.name,
+                    emptyDir: Object.spec.volumes.emptyDir{
+                      sizeLimit: has(v.emptyDir.sizeLimit) ? v.emptyDir.sizeLimit : "100Mi"
+                    }
+                  }
+                : v
               )
             }
           }

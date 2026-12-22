@@ -6,6 +6,7 @@ policies:
 - ../add-imagepullsecrets-for-containers-and-initcontainers.yaml
 resources:
 - resource.yaml
+- ../.chainsaw-test/podcontroller-resources.yaml
 results:
 - kind: Pod
   patchedResources: patchedResource1.yaml
@@ -33,5 +34,18 @@ results:
   policy: add-imagepullsecrets-for-containers-and-initcontainers
   resources:
   - myapp-pod-4
+  result: skip
+  isMutatingPolicy: true
+- kind: ReplicaSet
+  patchedResources: ../.chainsaw-test/podcontroller-patched.yaml
+  policy: add-imagepullsecrets-for-containers-and-initcontainers
+  resources:
+  - replicaset01
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicationController
+  policy: add-imagepullsecrets-for-containers-and-initcontainers
+  resources:
+  - replicationcontroller01
   result: skip
   isMutatingPolicy: true

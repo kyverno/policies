@@ -42,24 +42,20 @@ spec:
           spec: Object.spec{
             containers: object.spec.containers.filter(container, !exceptions.allowedImages.exists(image, image == container.image)).map(container, Object.spec.containers{
               name: container.name,
-              volumeMounts: (has(container.volumeMounts) && container.volumeMounts.exists(vm, vm.name == "etc-ssl-certs")) 
-                ? container.volumeMounts 
-                : ((has(container.volumeMounts) ? container.volumeMounts : []) + [
-                    Object.spec.containers.volumeMounts{
-                      name: "etc-ssl-certs",
-                      mountPath: "/etc/ssl/certs"
-                    }
-                  ])
+              volumeMounts: [
+                Object.spec.containers.volumeMounts{
+                  name: "etc-ssl-certs",
+                  mountPath: "/etc/ssl/certs"
+                }
+              ]
             }),
-            volumes: (has(object.spec.volumes) && object.spec.volumes.exists(v, v.name == "etc-ssl-certs"))
-              ? object.spec.volumes
-              : ((has(object.spec.volumes) ? object.spec.volumes : []) + [
-                  Object.spec.volumes{
-                    name: "etc-ssl-certs",
-                    configMap: Object.spec.volumes.configMap{
-                      name: "ca-pemstore"
-                    }
-                  }
-                ])
+            volumes: [
+              Object.spec.volumes{
+                name: "etc-ssl-certs",
+                configMap: Object.spec.volumes.configMap{
+                  name: "ca-pemstore"
+                }
+              }
+            ]
           }
         }

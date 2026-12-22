@@ -24,7 +24,11 @@ spec:
     - apiGroups: ["apps"]
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
-      resources: ["deployments", "daemonsets", "statefulsets"]
+      resources: ["deployments", "daemonsets", "statefulsets", "replicasets"]
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["replicationcontrollers"]
     - apiGroups: ["batch"]
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
@@ -59,11 +63,11 @@ spec:
           )
         ) : []
 
-  # Mutation for Deployments, DaemonSets, StatefulSets
+  # Mutation for Deployments, DaemonSets, StatefulSets, ReplicaSets, ReplicationControllers
   - patchType: JSONPatch
     jsonPatch:
       expression: |
-        object.kind in ["Deployment", "DaemonSet", "StatefulSet"] ?
+        object.kind in ["Deployment", "DaemonSet", "StatefulSet", "ReplicaSet", "ReplicationController"] ?
         (
           (has(object.spec.template.spec.initContainers) ?
             object.spec.template.spec.initContainers.filter(container, !exceptions.allowedImages.exists(image, image == container.image)).map(container,
