@@ -22,6 +22,17 @@ spec:
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
+  name: good-pdb-percent
+  namespace: kube-system
+spec:
+  maxUnavailable: 25%
+  selector:
+    matchLabels:
+      app: good
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
   name: bad-pdb-zero
   namespace: kube-system
 spec:
@@ -37,6 +48,17 @@ metadata:
   namespace: kube-system
 spec:
   maxUnavailable: -1
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bad-pdb-zero-percent
+  namespace: kube-system
+spec:
+  maxUnavailable: 0%
+  selector:
+    matchLabels:
+      app: bad
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

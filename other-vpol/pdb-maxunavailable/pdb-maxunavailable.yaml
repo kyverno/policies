@@ -27,5 +27,5 @@ spec:
         operations:  ["CREATE", "UPDATE"]
         resources:   ["poddisruptionbudgets"]
   validations:
-    - expression: "int(object.spec.?maxUnavailable.orValue(1)) > 0 || exceptions.allowedValues.exists(value, value == 'maxUnavailable:' + string(object.spec.?maxUnavailable.orValue(1)))"
+    - expression: "int(string(object.spec.?maxUnavailable.orValue(1)).replace('%', '')) > 0 || exceptions.allowedValues.exists(value, value == 'maxUnavailable:' + string(object.spec.?maxUnavailable.orValue(1)))"
       message: "The value of maxUnavailable must be greater than zero."

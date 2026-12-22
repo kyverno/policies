@@ -15,6 +15,7 @@ results:
   resources:
   - kube-system/bad-pdb-zero
   - kube-system/bad-pdb-negative-one
+  - kube-system/bad-pdb-zero-percent
   result: fail
 - isValidatingPolicy: true
   kind: PodDisruptionBudget
@@ -22,5 +23,6 @@ results:
   resources:
   - kube-system/good-pdb
   - kube-system/good-pdb-none
+  - kube-system/good-pdb-percent
   - kube-system/exception-pdb-zero
   result: pass
