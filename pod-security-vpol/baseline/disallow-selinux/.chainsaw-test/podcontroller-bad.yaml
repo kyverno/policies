@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: baddeployment01-new
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -35,7 +35,7 @@ kind: Deployment
 metadata:
   name: baddeployment02-new
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -69,6 +69,7 @@ kind: CronJob
 metadata:
   name: badcronjob01-new
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -98,6 +99,7 @@ kind: CronJob
 metadata:
   name: badcronjob02-new
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -129,7 +131,7 @@ kind: Deployment
 metadata:
   name: baddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -150,7 +152,7 @@ kind: Deployment
 metadata:
   name: baddeployment02
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -171,7 +173,7 @@ kind: Deployment
 metadata:
   name: baddeployment03
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -194,7 +196,7 @@ kind: Deployment
 metadata:
   name: baddeployment04
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -220,7 +222,7 @@ kind: Deployment
 metadata:
   name: baddeployment05
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -244,7 +246,7 @@ kind: Deployment
 metadata:
   name: baddeployment06
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -270,7 +272,7 @@ kind: Deployment
 metadata:
   name: baddeployment07
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -299,6 +301,7 @@ kind: CronJob
 metadata:
   name: badcronjob01
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -317,6 +320,7 @@ kind: CronJob
 metadata:
   name: badcronjob02
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -335,6 +339,7 @@ kind: CronJob
 metadata:
   name: badcronjob03
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -355,6 +360,7 @@ kind: CronJob
 metadata:
   name: badcronjob04
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -378,6 +384,7 @@ kind: CronJob
 metadata:
   name: badcronjob05
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -399,6 +406,7 @@ kind: CronJob
 metadata:
   name: badcronjob06
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -422,6 +430,7 @@ kind: CronJob
 metadata:
   name: badcronjob07
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -448,7 +457,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -469,7 +478,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment02
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -490,7 +499,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment03
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -512,7 +521,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment04
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -533,7 +542,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment05
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -554,7 +563,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment06
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -576,7 +585,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment07
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -599,7 +608,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment08
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -622,7 +631,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment09
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -646,7 +655,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment10
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -672,7 +681,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment11
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -696,7 +705,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment12
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -720,7 +729,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment13
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -745,7 +754,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment14
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -771,7 +780,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment15
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -797,7 +806,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment16
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -824,7 +833,7 @@ kind: Deployment
 metadata:
   name: selur-baddeployment17
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -853,6 +862,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob01
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -871,6 +881,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob02
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -889,6 +900,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob03
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -908,6 +920,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob04
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -926,6 +939,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob05
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -944,6 +958,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob06
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -963,6 +978,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob07
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -983,6 +999,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob08
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1003,6 +1020,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob09
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1024,6 +1042,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob10
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1047,6 +1066,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob11
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1068,6 +1088,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob12
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1089,6 +1110,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob13
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1111,6 +1133,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob14
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1134,6 +1157,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob15
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1157,6 +1181,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob16
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -1181,6 +1206,7 @@ kind: CronJob
 metadata:
   name: selur-badcronjob17
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:

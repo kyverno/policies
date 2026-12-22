@@ -6,7 +6,7 @@ metadata:
   name: baddeployment01
   namespace: pod-priority-ns
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -29,7 +29,7 @@ metadata:
   name: baddeployment02
   namespace: pod-priority-ns
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -50,6 +50,7 @@ metadata:
   name: badcronjob01
   namespace: pod-priority-ns
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:
@@ -67,6 +68,7 @@ metadata:
   name: badcronjob02
   namespace: pod-priority-ns
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:

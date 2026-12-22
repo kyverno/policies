@@ -6,7 +6,7 @@ metadata:
   name: gooddeployment01
   namespace: check-sa-ns
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -30,6 +30,7 @@ metadata:
   name: goodcronjob01
   namespace: check-sa-ns
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:

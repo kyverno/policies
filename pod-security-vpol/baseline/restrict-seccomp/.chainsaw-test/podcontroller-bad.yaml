@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: baddeployment01-new
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -36,6 +36,7 @@ kind: CronJob
 metadata:
   name: badcronjob01-new
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -66,7 +67,7 @@ kind: Deployment
 metadata:
   name: baddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -87,7 +88,7 @@ kind: Deployment
 metadata:
   name: baddeployment02
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -108,7 +109,7 @@ kind: Deployment
 metadata:
   name: baddeployment03
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -131,7 +132,7 @@ kind: Deployment
 metadata:
   name: baddeployment04
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -157,7 +158,7 @@ kind: Deployment
 metadata:
   name: baddeployment05
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -181,7 +182,7 @@ kind: Deployment
 metadata:
   name: baddeployment06
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -207,7 +208,7 @@ kind: Deployment
 metadata:
   name: baddeployment07
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -236,6 +237,7 @@ kind: CronJob
 metadata:
   name: badcronjob01
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -254,6 +256,7 @@ kind: CronJob
 metadata:
   name: badcronjob02
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -272,6 +275,7 @@ kind: CronJob
 metadata:
   name: badcronjob03
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -292,6 +296,7 @@ kind: CronJob
 metadata:
   name: badcronjob04
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -315,6 +320,7 @@ kind: CronJob
 metadata:
   name: badcronjob05
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -336,6 +342,7 @@ kind: CronJob
 metadata:
   name: badcronjob06
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -359,6 +366,7 @@ kind: CronJob
 metadata:
   name: badcronjob07
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:

@@ -6,7 +6,7 @@ metadata:
   name: baddeploy01
   namespace: imageregistries-ns01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -32,6 +32,7 @@ metadata:
   name: badcronjob01
   namespace: imageregistries-ns01
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:

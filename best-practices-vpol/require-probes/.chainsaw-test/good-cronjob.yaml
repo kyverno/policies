@@ -3,6 +3,7 @@ kind: CronJob
 metadata:
   name: reqprobes-goodcronjob
 spec:
+  suspend: true
   schedule: "*/5 * * * *"
   jobTemplate:
     spec:

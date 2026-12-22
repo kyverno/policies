@@ -7,7 +7,7 @@ metadata:
     app: busybox
   name: gooddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -28,6 +28,7 @@ metadata:
     foo: bar
   name: goodcronjob01
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:

@@ -4,7 +4,7 @@ metadata:
   name: reqro-gooddeployment01
   namespace: ir-pods-namespace
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
         foo: bar
@@ -30,6 +30,7 @@ metadata:
   name: reqprobes-goodcronjob01
   namespace: ir-pods-namespace
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
