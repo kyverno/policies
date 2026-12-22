@@ -4,7 +4,7 @@ metadata:
   name: baddeployment01
   namespace: dep-registry-ns
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       foo: bar
@@ -30,6 +30,7 @@ metadata:
   name: badcronjob01
   namespace: dep-registry-ns
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:

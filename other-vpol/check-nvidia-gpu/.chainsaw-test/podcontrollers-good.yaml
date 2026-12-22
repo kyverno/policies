@@ -6,7 +6,7 @@ metadata:
   name: gooddeployment01
   namespace: nvidia-gpu-ns
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -26,6 +26,7 @@ metadata:
   name: goodcronjob01
   namespace: nvidia-gpu-ns
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:

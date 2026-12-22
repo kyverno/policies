@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: dropall-baddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -43,7 +43,7 @@ kind: Deployment
 metadata:
   name: dropall-baddeployment02
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -83,6 +83,7 @@ kind: CronJob
 metadata:
   name: dropall-badcronjob01
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -120,6 +121,7 @@ kind: CronJob
 metadata:
   name: dropall-badcronjob02
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:

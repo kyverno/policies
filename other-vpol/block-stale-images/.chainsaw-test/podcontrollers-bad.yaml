@@ -6,7 +6,7 @@ metadata:
   name: baddeployment01
   namespace: block-staleimg-ns
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -28,6 +28,7 @@ metadata:
   name: badcronjob01
   namespace: block-staleimg-ns
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:

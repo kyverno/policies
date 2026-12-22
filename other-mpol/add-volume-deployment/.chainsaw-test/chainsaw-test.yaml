@@ -47,6 +47,7 @@ spec:
             name: volume-exception
             namespace: default
           spec:
+            replicas: 0
             selector:
               matchLabels: {app: exception}
             template:
@@ -95,6 +96,7 @@ spec:
             name: volume-sibling
             namespace: default
           spec:
+            replicas: 0
             selector:
               matchLabels: {app: sibling}
             template:

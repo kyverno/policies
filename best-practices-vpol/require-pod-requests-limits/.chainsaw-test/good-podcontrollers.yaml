@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: reqpodlimits-gooddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       foo: bar
@@ -35,6 +35,7 @@ kind: CronJob
 metadata:
   name: reqpodlimits-goodcronjob01
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:

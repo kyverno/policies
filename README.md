@@ -106,6 +106,8 @@ Anyone and everyone is welcome to write and contribute Kyverno policies! We have
 
 * Since Kyverno policies are made available on [Artifact Hub](https://artifacthub.io/), each new policy requires a separate metadata file. Create the `artifacthub-pkg.yml` file in the same directory as your policy. See the [Artifact Hub](#artifact-hub) section below for more details on its contents.
 
+* In chainsaw tests, keep pod controllers from running pods: set `spec.replicas: 0` on Deployments, StatefulSets, ReplicaSets, and ReplicationControllers, and `spec.suspend: true` on CronJobs and Jobs. Kyverno still evaluates their pod templates. CI runs `python3 .hack/chainsaw-workloads/check.py`, and `--fix` updates the files for you. The check skips a resource whose name the test's scripts use, such as in `kubectl exec`. If a test needs a controller's pods in another way, add `# chainsaw-workloads: allow` to that resource.
+
 * A dedicated folder must be created for each policy.
 
 * The folder must be named the same as the policy.

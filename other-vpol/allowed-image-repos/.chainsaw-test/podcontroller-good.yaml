@@ -6,7 +6,7 @@ metadata:
   name: gooddeployment01
   namespace: allowed-image-repos-ns
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -31,7 +31,7 @@ metadata:
   name: gooddeployment02
   namespace: allowed-image-repos-ns
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -56,6 +56,7 @@ metadata:
   name: goodcronjob01
   namespace: allowed-image-repos-ns
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:
@@ -75,6 +76,7 @@ metadata:
   name: goodcronjob02
   namespace: allowed-image-repos-ns
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:

@@ -5,7 +5,7 @@ metadata:
     app: busybox
   name: gooddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -33,7 +33,7 @@ metadata:
     app: busybox
   name: gooddeployment02
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -57,6 +57,7 @@ kind: CronJob
 metadata:
   name: goodcronjob01
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:
@@ -79,6 +80,7 @@ kind: CronJob
 metadata:
   name: goodcronjob02
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:

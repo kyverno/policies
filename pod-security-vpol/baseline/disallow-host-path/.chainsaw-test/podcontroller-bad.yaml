@@ -5,7 +5,7 @@ metadata:
     app: busybox
   name: baddeployment01-new
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: busybox
@@ -32,6 +32,7 @@ kind: CronJob
 metadata:
   name: badcronjob01-new
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:
@@ -55,7 +56,7 @@ kind: Deployment
 metadata:
   name: baddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -80,7 +81,7 @@ kind: Deployment
 metadata:
   name: baddeployment02
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -109,6 +110,7 @@ kind: CronJob
 metadata:
   name: badcronjob01
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
@@ -131,6 +133,7 @@ kind: CronJob
 metadata:
   name: badcronjob02
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:

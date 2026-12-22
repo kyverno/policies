@@ -5,6 +5,7 @@ metadata:
   namespace: default
   annotations: {vault.hashicorp.com/agent-inject: "true"}
 spec:
+  replicas: 0
   selector: {matchLabels: {app: exception}}
   template:
     metadata: {labels: {app: exception}}

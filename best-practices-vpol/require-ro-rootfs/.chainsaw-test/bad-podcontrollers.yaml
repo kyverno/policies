@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: reqro-baddeployment01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: app
@@ -25,6 +25,7 @@ kind: CronJob
 metadata:
   name: reqro-badcronjob01
 spec:
+  suspend: true
   schedule: "*/1 * * * *"
   jobTemplate:
     spec:
