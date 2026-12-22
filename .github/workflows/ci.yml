@@ -37,6 +37,12 @@ jobs:
       - name: Validate all policies
         run: ./.hack/verify-files-structure.sh
         working-directory: policies
+      - name: Check that chainsaw workloads don't run pods
+        run: python3 -B .hack/chainsaw-workloads/check.py
+        working-directory: policies
+      - name: Test the chainsaw workload check
+        run: python3 -B -m unittest discover -s .hack/chainsaw-workloads -p 'test_*.py'
+        working-directory: policies
       - name: Clone Kyverno
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:

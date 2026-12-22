@@ -1,0 +1,125 @@
+"""Offline tests for check.py."""
+
+import pathlib
+import tempfile
+import textwrap
+import unittest
+
+import check
+
+DEPLOYMENT = """\
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+      - name: app
+        image: busybox
+"""
+
+CRONJOB = """\
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: job
+spec:
+  schedule: "*/1 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: job
+            image: busybox
+"""
+
+TEST = """\
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: test
+spec:
+  steps:
+  - try:
+    - apply:
+        file: resources.yaml
+    - assert:
+        file: resources-assert.yaml
+"""
+
+
+class CheckTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+        self.policy = self.root / "policy"
+        self.tests = self.policy / ".chainsaw-test"
+        self.tests.mkdir(parents=True)
+        (self.policy / "policy.yaml").write_text("kind: ValidatingPolicy\n")
+        (self.tests / "chainsaw-test.yaml").write_text(TEST)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, name, text):
+        path = self.tests / name
+        path.write_text(text)
+        return path
+
+    def test_reports_running_workloads(self):
+        self.write("resources.yaml", DEPLOYMENT + "---\n" + CRONJOB)
+        problems = check.process(self.root, fix=False)
+        self.assertEqual(len(problems), 2)
+        self.assertIn("Deployment sets spec.replicas: 2", problems[0])
+        self.assertIn("CronJob doesn't set spec.suspend", problems[1])
+
+    def test_fix_makes_workloads_inert_and_keeps_the_rest(self):
+        path = self.write("resources.yaml", DEPLOYMENT + "---\n" + CRONJOB)
+        check.process(self.root, fix=True)
+        text = path.read_text()
+        self.assertIn("spec:\n  replicas: 0\n  template:", text)
+        self.assertIn("spec:\n  suspend: true\n  schedule:", text)
+        self.assertIn("      - name: app\n        image: busybox\n", text)
+        self.assertEqual(check.process(self.root, fix=False), [])
+
+    def test_assert_files_are_updated_but_not_extended(self):
+        self.write("resources.yaml", DEPLOYMENT)
+        assert_path = self.write("resources-assert.yaml", DEPLOYMENT + "---\n" + CRONJOB)
+        check.process(self.root, fix=True)
+        text = assert_path.read_text()
+        self.assertIn("  replicas: 0\n", text)
+        self.assertNotIn("suspend", text)
+
+    def test_policy_that_reads_the_field_exempts_the_directory(self):
+        (self.policy / "policy.yaml").write_text("expression: object.spec.replicas >= 2\n")
+        self.write("resources.yaml", DEPLOYMENT + "---\n" + CRONJOB)
+        problems = check.process(self.root, fix=False)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("CronJob", problems[0])
+
+    def test_allow_marker_exempts_a_document(self):
+        self.write("resources.yaml", "# chainsaw-workloads: allow\n" + DEPLOYMENT + "---\n" + CRONJOB)
+        problems = check.process(self.root, fix=False)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("CronJob", problems[0])
+
+    def test_other_kinds_are_ignored(self):
+        self.write("resources.yaml", textwrap.dedent("""\
+            apiVersion: v1
+            kind: Pod
+            metadata:
+              name: pod
+            spec:
+              containers:
+              - name: app
+                image: busybox
+            """))
+        self.assertEqual(check.process(self.root, fix=False), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
