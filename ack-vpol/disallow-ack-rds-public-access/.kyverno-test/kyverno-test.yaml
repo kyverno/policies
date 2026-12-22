@@ -1,0 +1,28 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-ack-rds-public-access
+policies:
+  - ../disallow-ack-rds-public-access.yaml
+resources:
+  - ../.chainsaw-test/bad-public-dbinstance.yaml
+  - ../.chainsaw-test/bad-omitted-dbinstance.yaml
+  - ../.chainsaw-test/good-dbinstance.yaml
+  - ../.chainsaw-test/exception-dbinstance.yaml
+exceptions:
+  - ../.chainsaw-test/exception.yaml
+results:
+  - isValidatingPolicy: true
+    kind: DBInstance
+    policy: disallow-ack-rds-public-access
+    resources:
+      - bad-ack-rds01
+      - bad-ack-rds02
+    result: fail
+  - isValidatingPolicy: true
+    kind: DBInstance
+    policy: disallow-ack-rds-public-access
+    resources:
+      - good-ack-rds01
+      - exception-ack-rds01
+    result: pass

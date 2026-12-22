@@ -1,0 +1,20 @@
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: ack-rds-public-access-exception
+  namespace: policy-exceptions
+  annotations:
+    ack-policies.example.com/owner: platform-team
+    ack-policies.example.com/reason: approved public database
+    ack-policies.example.com/review-date: "2027-03-19"
+spec:
+  policyRefs:
+    - name: disallow-ack-rds-public-access
+      kind: ValidatingPolicy
+  matchConditions:
+    - name: exact-dbinstance
+      expression: >-
+        object.metadata.namespace == 'default' &&
+        object.metadata.name == 'exception-ack-rds01'
+  allowedValues:
+    - publiclyAccessible:true
