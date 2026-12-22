@@ -34,3 +34,18 @@ metadata: {name: partial-exception, namespace: other}
 spec:
   containers:
   - {name: app, image: registry.example/mutate:1}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: no-base-name, namespace: default}
+spec:
+  containers:
+  - {name: app, image: registry.example/nobase:1}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: same-image-twice, namespace: default}
+spec:
+  containers:
+  - {name: first, image: registry.example/mutate:1}
+  - {name: second, image: registry.example/mutate:1}

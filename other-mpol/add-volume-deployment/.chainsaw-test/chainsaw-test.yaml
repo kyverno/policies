@@ -122,3 +122,30 @@ spec:
                   volumeMounts:
                   - name: vault-secret
                     mountPath: /secret
+  - name: step-04-other-volume-at-secret
+    try:
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'must be unique')): true
+        resource:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: volume-secret-conflict
+            namespace: default
+          spec:
+            selector:
+              matchLabels: {app: secret-conflict}
+            template:
+              metadata:
+                labels: {app: secret-conflict}
+                annotations: {vault.k8s.corp.net/inject: enabled}
+              spec:
+                containers:
+                - name: app
+                  image: nginx:latest
+                  volumeMounts:
+                  - {name: config, mountPath: /secret}
+                volumes:
+                - {name: config, emptyDir: {}}

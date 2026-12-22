@@ -8,7 +8,7 @@ context: context.yaml
 results:
 - policy: annotate-base-images
   kind: Pod
-  resources: [default/partial-exception, default/sibling, other/partial-exception, default/scope-target, other/scope-target]
+  resources: [default/partial-exception, default/sibling, other/partial-exception, default/scope-target, other/scope-target, default/no-base-name, default/same-image-twice]
   patchedResources: patched.yaml
   result: pass
   isMutatingPolicy: true

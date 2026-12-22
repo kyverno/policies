@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-cap-add
+spec:
+  containers:
+  - name: busybox
+    image: busybox:1.28
+    securityContext:
+      capabilities:
+        add:
+        - NET_BIND_SERVICE

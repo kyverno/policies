@@ -21,7 +21,11 @@ spec:
     - apiGroups: ["apps"]
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
-      resources: ["deployments", "daemonsets", "statefulsets"]
+      resources: ["deployments", "daemonsets", "statefulsets", "replicasets"]
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["replicationcontrollers"]
     - apiGroups: ["batch"]
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
@@ -32,28 +36,30 @@ spec:
   - patchType: JSONPatch
     jsonPatch:
       expression: |
-        !has(object.spec.nodeSelector) ?
-        [
-          JSONPatch{
-            op: "add",
-            path: "/spec/nodeSelector",
-            value: dyn({"foo": "bar", "color": "orange"})
-          }
-        ] : 
-        [
-          JSONPatch{
-            op: "add",
-            path: "/spec/nodeSelector/foo",
-            value: "bar"
-          },
-          JSONPatch{
-            op: "add",
-            path: "/spec/nodeSelector/color",
-            value: "orange"
-          }
-        ]
+        object.kind == "Pod" ?
+        (!has(object.spec.nodeSelector) ?
+          [
+            JSONPatch{
+              op: "add",
+              path: "/spec/nodeSelector",
+              value: dyn({"foo": "bar", "color": "orange"})
+            }
+          ] :
+          [
+            JSONPatch{
+              op: "add",
+              path: "/spec/nodeSelector/foo",
+              value: "bar"
+            },
+            JSONPatch{
+              op: "add",
+              path: "/spec/nodeSelector/color",
+              value: "orange"
+            }
+          ]
+        ) : []
 
-  # ===== DEPLOYMENTS, DAEMONSETS, STATEFULSETS =====
+  # ===== DEPLOYMENTS, DAEMONSETS, STATEFULSETS, REPLICASETS, REPLICATIONCONTROLLERS, JOBS =====
   - patchType: JSONPatch
     jsonPatch:
       expression: |
@@ -65,7 +71,7 @@ spec:
               path: "/spec/template/spec/nodeSelector",
               value: dyn({"foo": "bar", "color": "orange"})
             }
-          ] : 
+          ] :
           [
             JSONPatch{
               op: "add",
@@ -92,7 +98,7 @@ spec:
               path: "/spec/jobTemplate/spec/template/spec/nodeSelector",
               value: dyn({"foo": "bar", "color": "orange"})
             }
-          ] : 
+          ] :
           [
             JSONPatch{
               op: "add",

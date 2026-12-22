@@ -8,6 +8,8 @@ resources:
 - resource.yaml
 - exception-resource.yaml
 - other-namespace-resource.yaml
+- capabilities-add-resource.yaml
+- ../.chainsaw-test/podcontrollers.yaml
 exceptions:
 - exception.yaml
 results:
@@ -28,5 +30,40 @@ results:
   patchedResources: other-namespace-patched.yaml
   policy: apply-pss-restricted-profile
   resources: [team-b/exception-pod]
+  result: pass
+  isMutatingPolicy: true
+- kind: Pod
+  patchedResources: capabilities-add-patched.yaml
+  policy: apply-pss-restricted-profile
+  resources:
+  - pod-cap-add
+  result: pass
+  isMutatingPolicy: true
+- kind: Deployment
+  patchedResources: ../.chainsaw-test/podcontrollers-patched.yaml
+  policy: apply-pss-restricted-profile
+  resources:
+  - deployment01
+  result: pass
+  isMutatingPolicy: true
+- kind: CronJob
+  patchedResources: ../.chainsaw-test/podcontrollers-patched.yaml
+  policy: apply-pss-restricted-profile
+  resources:
+  - cronjob01
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicaSet
+  patchedResources: ../.chainsaw-test/podcontrollers-patched.yaml
+  policy: apply-pss-restricted-profile
+  resources:
+  - replicaset01
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicationController
+  patchedResources: ../.chainsaw-test/podcontrollers-patched.yaml
+  policy: apply-pss-restricted-profile
+  resources:
+  - replicationcontroller01
   result: pass
   isMutatingPolicy: true
