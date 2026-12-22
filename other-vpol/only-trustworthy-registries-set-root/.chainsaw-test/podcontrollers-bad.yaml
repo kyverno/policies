@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: busybox
+  name: baddeployment01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: busybox
+  template:
+    metadata:
+      labels:
+        app: busybox
+    spec:
+      containers:
+      - name: trusted
+        image: ghcr.io/kyverno/test-busybox:1.35
+      - name: untrusted
+        image: registry.k8s.io/e2e-test-images/busybox:1.36.1-1
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: badcronjob01
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: untrusted
+            image: registry.k8s.io/e2e-test-images/busybox:1.36.1-1
+          restartPolicy: OnFailure

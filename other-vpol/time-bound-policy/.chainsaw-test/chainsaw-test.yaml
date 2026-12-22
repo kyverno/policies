@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: time-bound-policy
+spec:
+  steps:
+  - name: step-01
+    try:
+    - apply:
+        file: ../time-bound-policy.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: time-bound-policy
+          spec:
+            validationActions:
+              - Deny
+    - assert:
+        file: policy-ready.yaml
+  - name: inside-window
+    try:
+    # Open the window on the current UTC hour and the next one, so a test
+    # that crosses an hour boundary still runs inside it.
+    - script:
+        content: |
+          set -eu
+          hour=$(date -u +%H | sed 's/^0//')
+          start=$hour
+          end=$(( (hour + 1) % 24 ))
+          kubectl patch validatingpolicies.policies.kyverno.io time-bound-policy --type=json \
+            -p "[{\"op\":\"replace\",\"path\":\"/spec/variables/0/expression\",\"value\":\"${start}\"},{\"op\":\"replace\",\"path\":\"/spec/variables/1/expression\",\"value\":\"${end}\"}]"
+    - assert:
+        file: policy-ready.yaml
+    - sleep:
+        duration: 5s
+    - apply:
+        file: configmap-good.yaml
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'The foo label must be set.')): true
+        file: configmap-bad.yaml
+  - name: outside-window
+    try:
+    # Move the window three hours ahead, so it can't contain the current hour.
+    - script:
+        content: |
+          set -eu
+          hour=$(date -u +%H | sed 's/^0//')
+          start=$(( (hour + 3) % 24 ))
+          end=$(( (hour + 4) % 24 ))
+          kubectl patch validatingpolicies.policies.kyverno.io time-bound-policy --type=json \
+            -p "[{\"op\":\"replace\",\"path\":\"/spec/variables/0/expression\",\"value\":\"${start}\"},{\"op\":\"replace\",\"path\":\"/spec/variables/1/expression\",\"value\":\"${end}\"}]"
+    - assert:
+        file: policy-ready.yaml
+    - sleep:
+        duration: 5s
+    - apply:
+        file: configmap-outside-window.yaml

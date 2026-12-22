@@ -1,0 +1,30 @@
+# ghcr.io/kyverno/test-busybox:1.35 sets no User but comes from ghcr.io.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod01
+spec:
+  containers:
+  - name: busybox
+    image: ghcr.io/kyverno/test-busybox:1.35
+---
+# registry.k8s.io/pause:3.10 is not from ghcr.io but sets a User.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod02
+spec:
+  containers:
+  - name: pause
+    image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: goodpod03
+spec:
+  containers:
+  - name: busybox
+    image: ghcr.io/kyverno/test-busybox:1.35
+  - name: pause
+    image: registry.k8s.io/pause:3.10

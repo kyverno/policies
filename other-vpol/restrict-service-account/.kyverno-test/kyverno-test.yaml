@@ -1,0 +1,23 @@
+apiVersion: cli.kyverno.io/v1alpha1
+context: context.yaml
+kind: Test
+metadata:
+  name: restrict-service-account
+policies:
+- ../restrict-service-account.yaml
+resources:
+- resource.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-service-account
+  resources:
+  - badpod01
+  - badpod02
+  result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-service-account
+  resources:
+  - goodpod01
+  result: pass

@@ -1,0 +1,46 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Context
+metadata:
+  name: context
+spec:
+  images:
+  # From ghcr.io, so allowed even though it sets no User.
+  - image: ghcr.io/kyverno/kyverno:latest
+    config:
+      config: {}
+  # From ghcr.io, so allowed even though it explicitly runs as root.
+  - image: ghcr.io/example/root:latest
+    config:
+      config:
+        User: root
+  # Not from ghcr.io, but allowed because it sets a non-root User.
+  - image: busybox:1.28
+    config:
+      config:
+        User: "1000"
+  - image: example.com/nobody:latest
+    config:
+      config:
+        User: nobody:nogroup
+  # Not from ghcr.io and sets no User.
+  - image: nginx:latest
+    config:
+      config:
+        User: ""
+  # Not from ghcr.io and explicitly runs as root.
+  - image: example.com/user-root:latest
+    config:
+      config:
+        User: root
+  - image: example.com/user-zero:latest
+    config:
+      config:
+        User: "0"
+  - image: example.com/user-zero-zero:latest
+    config:
+      config:
+        User: "0:0"
+  - image: example.com/user-root-root:latest
+    config:
+      config:
+        User: root:root
