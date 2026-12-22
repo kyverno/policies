@@ -29,36 +29,35 @@ spec:
   variables:
     - name: allpaths
       expression: >-
-        resource.List("networking.k8s.io/v1", "ingresses", "" ).items
+        dyn(resource.List("networking.k8s.io/v1", "ingresses", "").?items.orValue([]))
     - name: nspath
       expression: >-
-        resource.List("networking.k8s.io/v1", "ingresses", object.metadata.namespace ).items    
+        dyn(resource.List("networking.k8s.io/v1", "ingresses", object.metadata.namespace).?items.orValue([]))
   validations:
     - expression: >-
-        !object.spec.rules.orValue([]).exists(rule, 
-            rule.http.paths.orValue([]).exists(path, 
+        !object.spec.?rules.orValue([]).exists(rule,
+            rule.?http.?paths.orValue([]).exists(path,
               (
-                !(path.path in exceptions.allowedValues.orValue([])) &&
-                variables.allpaths.orValue([]).exists(existing_ingress, 
-                  existing_ingress.spec.rules.orValue([]).exists(existing_rule, 
-                    existing_rule.http.paths.orValue([]).exists(existing_path, 
+                !(path.path in exceptions.?allowedValues.orValue([])) &&
+                variables.allpaths.exists(existing_ingress,
+                  existing_ingress.spec.?rules.orValue([]).exists(existing_rule,
+                    existing_rule.?http.?paths.orValue([]).exists(existing_path,
                       existing_path.path == path.path &&
                       existing_ingress.metadata.uid != object.metadata.uid
                     )
                   )
                 )
                 &&
-                ! variables.nspath.orValue([]).exists(existing_ingress, 
-                        existing_ingress.metadata.namespace != object.metadata.namespace &&
-
-                  existing_ingress.spec.rules.orValue([]).exists(existing_rule, 
-                    existing_rule.http.paths.orValue([]).exists(existing_path, 
-                    existing_path.path == path.path &&
-                    existing_ingress.metadata.uid != object.metadata.uid
+                !variables.nspath.exists(existing_ingress,
+                  existing_ingress.metadata.namespace != object.metadata.namespace &&
+                  existing_ingress.spec.?rules.orValue([]).exists(existing_rule,
+                    existing_rule.?http.?paths.orValue([]).exists(existing_path,
+                      existing_path.path == path.path &&
+                      existing_ingress.metadata.uid != object.metadata.uid
                     )
                   )
                 )
-                )
+              )
             )
           )
       message: >-
