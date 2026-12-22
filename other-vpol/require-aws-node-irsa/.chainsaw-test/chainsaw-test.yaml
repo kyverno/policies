@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: require-aws-node-irsa
+spec:
+  timeouts:
+    exec: 3m
+    cleanup: 3m
+  steps:
+  - name: enable-kube-system-admission
+    try:
+    - script:
+        content: |
+          set -eu
+          kubectl -n kyverno get configmap kyverno -o json |
+            jq '{data: {resourceFilters: .data.resourceFilters, webhooks: .data.webhooks}}' > .kyverno-config-before.json
+          python3 - <<'EOF'
+          import json
+          import re
+          from pathlib import Path
+
+          payload = json.loads(Path(".kyverno-config-before.json").read_text())
+          data = payload.get("data", {})
+
+          filters = data.get("resourceFilters") or ""
+          data["resourceFilters"] = re.sub(r"\[[^\]]*,\s*kube-system\s*,[^\]]*\]\s*", "", filters).strip()
+
+          def strip_kube_system(entry):
+              if not isinstance(entry, dict):
+                  return entry
+              ns_sel = entry.get("namespaceSelector")
+              if isinstance(ns_sel, dict) and isinstance(ns_sel.get("matchExpressions"), list):
+                  new_exprs = []
+                  for expr in ns_sel["matchExpressions"]:
+                      if (
+                          isinstance(expr, dict)
+                          and expr.get("key") == "kubernetes.io/metadata.name"
+                          and isinstance(expr.get("values"), list)
+                      ):
+                          values = [v for v in expr["values"] if v != "kube-system"]
+                          if values:
+                              expr = dict(expr, values=values)
+                              new_exprs.append(expr)
+                      else:
+                          new_exprs.append(expr)
+                  ns_sel["matchExpressions"] = new_exprs
+              return entry
+
+          raw_webhooks = data.get("webhooks")
+          if raw_webhooks:
+              parsed = json.loads(raw_webhooks)
+              if isinstance(parsed, list):
+                  parsed = [strip_kube_system(item) for item in parsed]
+              elif isinstance(parsed, dict):
+                  parsed = strip_kube_system(parsed)
+              data["webhooks"] = json.dumps(parsed)
+
+          Path(".kyverno-config-enabled.json").write_text(json.dumps({"data": data}))
+          EOF
+          kubectl -n kyverno patch configmap kyverno --type=merge --patch-file .kyverno-config-enabled.json
+          kubectl -n kyverno rollout restart deployment/kyverno-admission-controller
+          kubectl -n kyverno rollout status deployment/kyverno-admission-controller --timeout=180s
+    cleanup:
+    - script:
+        content: |
+          set -eu
+          if [ -f .kyverno-config-before.json ]; then
+            kubectl -n kyverno patch configmap kyverno --type=merge --patch-file .kyverno-config-before.json
+            kubectl -n kyverno rollout restart deployment/kyverno-admission-controller
+            kubectl -n kyverno rollout status deployment/kyverno-admission-controller --timeout=180s
+          fi
+          rm -f .kyverno-config-before.json .kyverno-config-enabled.json
+  - name: install-policy
+    try:
+    - apply:
+        file: ../require-aws-node-irsa.yaml
+    - patch:
+        resource:
+          apiVersion: policies.kyverno.io/v1
+          kind: ValidatingPolicy
+          metadata:
+            name: require-aws-node-irsa
+          spec:
+            validationActions:
+            - Deny
+    - assert:
+        file: policy-ready.yaml
+  - name: setup-serviceaccounts
+    try:
+    - apply:
+        file: serviceaccount.yaml
+  - name: test-admission
+    try:
+    - script:
+        content: |
+          set -eu
+          for attempt in $(seq 1 30); do
+            output=$(kubectl create -f bad-daemonset.yaml --dry-run=server -o yaml 2>&1) && status=0 || status=$?
+            if [ "$status" -ne 0 ]; then
+              if printf '%s' "$output" | grep -F 'require-aws-node-irsa' >/dev/null &&
+                 printf '%s' "$output" | grep -F 'Update the aws-node daemonset to use IRSA.' >/dev/null; then
+                exit 0
+              fi
+              printf '%s\n' "$output" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          printf 'timed out waiting for require-aws-node-irsa admission denial on kube-system/aws-node\n' >&2
+          exit 1
+    - create:
+        expect:
+        - check:
+            ($error != null): true
+            (contains($error || '', 'require-aws-node-irsa')): true
+            (contains($error || '', 'Update the aws-node daemonset to use IRSA.')): true
+        file: bad-daemonset.yaml
+    - create:
+        file: good-daemonset.yaml
