@@ -27,6 +27,9 @@ spec:
   validationActions:
     - Audit
   validations:
+    - expression: size(variables.uninspectableImages) == 0
+      messageExpression: >-
+        'Kyverno could not inspect these images because their image index lists too many platforms: ' + variables.uninspectableImages.join(', ')
     - expression: size(variables.staleImages) == 0
       messageExpression: >-
         'Images built more than 6 months ago are prohibited. Found stale images:
@@ -42,6 +45,13 @@ spec:
       name: maxAgeDuration
     - expression: time.now() - variables.maxAgeDuration
       name: cutoffTime
+    # Kyverno sets platformsOmitted, and neither platforms nor config, for an index too large to list.
+    - expression: >-
+        variables.allContainers.filter(container,
+        !(container.image in exceptions.allowedValues) &&
+        has(image.GetMetadata(container.image).platformsOmitted)
+        ).map(container, container.image)
+      name: uninspectableImages
     # A multi-platform image exposes its entries under platforms, and a single-platform image exposes config.
     - expression: >-
         variables.allContainers.filter(container,

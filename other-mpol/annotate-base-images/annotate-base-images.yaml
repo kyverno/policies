@@ -29,6 +29,8 @@ spec:
   variables:
     - name: imageMetadata
       # A multi-platform image exposes its entries under platforms; read the manifest of the first entry.
+      # An index too large to list sets platformsOmitted and has no manifest, so its container isn't annotated,
+      # the same as an image without the base-image annotation.
       expression: >-
         object.spec.containers.map(c,
           exceptions.allowedImages.exists(image, image == c.image) ? {} :
