@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: protect-node-taints
+spec:
+  template: false
+  catch:
+  - script:
+      content: |
+        if test -f node-name.txt && test -f node-taints-before.json; then
+          NODE=$(cat node-name.txt)
+          kubectl patch node "$NODE" --type=merge --patch-file=node-taints-before.json || true
+          rm -f node-name.txt node-taints-before.json
+        fi
+        if test -f node-resource-filters-before.json; then
+          kubectl patch configmap kyverno -n kyverno --type=merge --patch-file=node-resource-filters-before.json
+          rm -f node-resource-filters-before.json node-resource-filters-test.json
+        fi
+        kubectl delete clusterrolebinding nodetaint-binding nodetaint-editor-binding nodetaint-platform-admin-binding --ignore-not-found
+        kubectl delete clusterrole nodetaint-role --ignore-not-found
+        kubectl delete serviceaccount nodetaintuser -n default --ignore-not-found
+  steps:
+  - name: step-01-remove-node-filter
+    try:
+    - script:
+        content: |
+          set -eu
+          kubectl get configmap kyverno -n kyverno -o json | jq '{data: {resourceFilters: .data.resourceFilters}}' > node-resource-filters-before.json
+          jq '.data.resourceFilters |= gsub("\\[Node(/\\??\\*)?,\\*,\\*\\]"; "")' node-resource-filters-before.json > node-resource-filters-test.json
+          kubectl patch configmap kyverno -n kyverno --type=merge --patch-file=node-resource-filters-test.json
+          for attempt in $(seq 1 30); do
+            if kubectl get configmap kyverno -n kyverno -o json | jq -e '.data.resourceFilters | test("\\[Node(/\\??\\*)?,\\*,\\*\\]") | not' >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo 'Node resource filters did not become test-enabled'
+          exit 1
+    - sleep:
+        duration: 5s
+    - apply:
+        file: ../protect-node-taints.yaml
+    - assert:
+        file: policy-ready.yaml
+    - sleep:
+        duration: 10s
+  - name: step-02-create-user
+    try:
+    - script:
+        content: |
+          set -eu
+          kubectl create serviceaccount nodetaintuser -n default --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create clusterrole nodetaint-role \
+            --verb=get,patch --resource=nodes --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create clusterrolebinding nodetaint-binding \
+            --clusterrole=nodetaint-role \
+            --serviceaccount=default:nodetaintuser --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create clusterrolebinding nodetaint-editor-binding \
+            --clusterrole=nodetaint-role \
+            --group=not-cluster-admin --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create clusterrolebinding nodetaint-platform-admin-binding \
+            --clusterrole=cluster-admin \
+            --group=platform-ops --dry-run=client -o yaml | kubectl apply -f -
+  - name: step-03-verify-deny
+    try:
+    - script:
+        content: |
+          set -eu
+          NODE=$(kubectl get nodes --no-headers | awk 'NR==1{print $1}')
+          if kubectl --as=system:serviceaccount:default:nodetaintuser taint nodes "$NODE" test=val:NoSchedule; then
+            echo "ERROR: taint by nodetaintuser should have been denied"
+            exit 1
+          fi
+          if kubectl --as=nodetaint-editor --as-group=not-cluster-admin taint nodes "$NODE" test=val:NoSchedule; then
+            echo "ERROR: taint by user in not-cluster-admin group should have been denied"
+            exit 1
+          fi
+  - name: step-04-verify-allow
+    try:
+    - script:
+        content: |
+          set -eu
+          NODE=$(kubectl get nodes --no-headers | awk 'NR==1{print $1}')
+          printf '%s' "$NODE" > node-name.txt
+          kubectl get node "$NODE" -o json | jq '{spec: {taints: (.spec.taints // null)}}' > node-taints-before.json
+          kubectl --as=platform-admin --as-group=platform-ops taint nodes "$NODE" test=val:NoSchedule --overwrite
+          kubectl --as=platform-admin --as-group=platform-ops taint nodes "$NODE" test-
+          kubectl taint nodes "$NODE" test=val:NoSchedule --overwrite
+          kubectl taint nodes "$NODE" test-
+          rm -f node-name.txt node-taints-before.json
+  - name: step-05-restore-filters
+    try:
+    - script:
+        content: |
+          set -eu
+          if test -f node-resource-filters-before.json; then
+            kubectl patch configmap kyverno -n kyverno --type=merge --patch-file=node-resource-filters-before.json
+            rm -f node-resource-filters-before.json node-resource-filters-test.json
+          fi
+          kubectl delete clusterrolebinding nodetaint-binding nodetaint-editor-binding nodetaint-platform-admin-binding --ignore-not-found
+          kubectl delete clusterrole nodetaint-role --ignore-not-found
+          kubectl delete serviceaccount nodetaintuser -n default --ignore-not-found
