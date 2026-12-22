@@ -74,3 +74,112 @@ spec:
       - image: busybox:1.28
         name: busybox
         command: ["sleep", "9999"]
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: badreplicaset01
+spec:
+  selector:
+    matchLabels:
+      app: busybox
+  template:
+    metadata:
+      labels:
+        app: busybox
+    spec:
+      containers:
+      - image: busybox:1.28
+        name: busybox
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: goodreplicaset01
+  namespace: foo
+spec:
+  selector:
+    matchLabels:
+      app: busybox
+  template:
+    metadata:
+      labels:
+        app: busybox
+    spec:
+      containers:
+      - image: busybox:1.28
+        name: busybox
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: badcronjob01
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - image: busybox:1.28
+            name: busybox
+          restartPolicy: OnFailure
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: goodcronjob01
+  namespace: foo
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - image: busybox:1.28
+            name: busybox
+          restartPolicy: OnFailure
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: badreplicationcontroller01
+spec:
+  selector:
+    app: busybox
+  template:
+    metadata:
+      labels:
+        app: busybox
+    spec:
+      containers:
+      - image: busybox:1.28
+        name: busybox
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: goodreplicationcontroller01
+  namespace: foo
+spec:
+  selector:
+    app: busybox
+  template:
+    metadata:
+      labels:
+        app: busybox
+    spec:
+      containers:
+      - image: busybox:1.28
+        name: busybox
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod02
+  namespace: ""
+spec:
+  containers:
+  - name: nginx
+    image: nginx

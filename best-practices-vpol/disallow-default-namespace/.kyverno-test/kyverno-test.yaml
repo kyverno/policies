@@ -39,4 +39,45 @@ results:
   resources:
   - exception-default-namespace
   result: pass
-variables: values.yaml
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: disallow-default-namespace
+  resources:
+  - badreplicaset01
+  result: fail
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: disallow-default-namespace
+  resources:
+  - goodreplicaset01
+  result: pass
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: disallow-default-namespace
+  resources:
+  - badcronjob01
+  result: fail
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: disallow-default-namespace
+  resources:
+  - goodcronjob01
+  result: pass
+- isValidatingPolicy: true
+  kind: ReplicationController
+  policy: disallow-default-namespace
+  resources:
+  - badreplicationcontroller01
+  result: fail
+- isValidatingPolicy: true
+  kind: ReplicationController
+  policy: disallow-default-namespace
+  resources:
+  - goodreplicationcontroller01
+  result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: disallow-default-namespace
+  resources:
+  - badpod02
+  result: fail
