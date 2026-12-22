@@ -20,7 +20,7 @@ spec:
   - Audit
   variables:
   - name: hpaList
-    expression: "resource.List('autoscaling/v1', 'horizontalpodautoscalers', object.metadata.namespace).items.orValue([])"
+    expression: "dyn(resource.List('autoscaling/v1', 'horizontalpodautoscalers', object.metadata.namespace).?items.orValue([]))"
   matchConstraints:
     resourceRules:
     - resources:
