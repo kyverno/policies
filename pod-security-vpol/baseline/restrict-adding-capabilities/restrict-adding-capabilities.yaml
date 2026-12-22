@@ -1,0 +1,61 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-adding-capabilities
+  annotations:
+    policies.kyverno.io/title: Restrict Adding Capabilities in ValidatingPolicy
+    policies.kyverno.io/category: PSP Migration in ValidatingPolicy
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/minversion: 1.19.1
+    kyverno.io/kubernetes-version: "1.30+"
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/description: >-
+      Adding capabilities is a way for containers in a Pod to request higher levels
+      of ability than those with which they may be provisioned. Many capabilities
+      allow system-level control and should be prevented. Pod Security Policies (PSP)
+      allowed a list of "good" capabilities to be added. This policy checks
+      ephemeralContainers, initContainers, and containers to ensure the only
+      capabilities that can be added are either NET_BIND_SERVICE or CAP_CHOWN.
+spec:
+  validationActions:
+    - Audit
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["pods", "replicationcontrollers"]
+    - apiGroups: ["apps"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["deployments", "daemonsets", "statefulsets", "replicasets"]
+    - apiGroups: ["batch"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["jobs", "cronjobs"]
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["UPDATE"]
+      resources: ["pods/ephemeralcontainers"]
+  variables:
+    - name: podSpec
+      expression: >-
+        object.spec.?jobTemplate.?spec.?template.?spec.orValue(
+        object.spec.?template.?spec.orValue(object.spec))
+    - name: allowedCapabilities
+      expression: "['NET_BIND_SERVICE', 'CAP_CHOWN']"
+    - name: allContainers
+      expression: >-
+        variables.podSpec.?containers.orValue([]) +
+        variables.podSpec.?initContainers.orValue([]) +
+        variables.podSpec.?ephemeralContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.allContainers.all(container,
+          container.?securityContext.?capabilities.?add.orValue([]).all(capability,
+            capability in variables.allowedCapabilities))
+      message: >-
+        Any capabilities added other than NET_BIND_SERVICE or CAP_CHOWN are disallowed.
