@@ -142,6 +142,27 @@ class CheckTest(unittest.TestCase):
         check.process(self.root, fix=True)
         self.assertIn("  suspend: true\n", assert_path.read_text())
 
+    def test_job_is_suspended(self):
+        job = CRONJOB.replace("kind: CronJob", "kind: Job").replace('  schedule: "*/1 * * * *"\n', "")
+        path = self.write("resources.yaml", job)
+        check.process(self.root, fix=True)
+        self.assertIn("spec:\n  suspend: true\n  jobTemplate:", path.read_text())
+
+    def test_daemonset_is_ignored(self):
+        self.write("resources.yaml", DEPLOYMENT.replace("kind: Deployment", "kind: DaemonSet").replace("  replicas: 2\n", ""))
+        self.assertEqual(check.process(self.root, fix=False), [])
+
+    def test_test_file_is_found_by_kind_not_name(self):
+        (self.tests / "chainsaw-test.yaml").unlink()
+        sub = self.tests / "resources"
+        sub.mkdir()
+        (sub / "test.yaml").write_text(TEST.replace("file: resources-assert.yaml", "file: ../resources-assert.yaml")
+                                       .replace("file: resources.yaml", "file: ../resources.yaml"))
+        self.write("resources.yaml", DEPLOYMENT)
+        assert_path = self.write("resources-assert.yaml", CRONJOB)
+        check.process(self.root, fix=True)
+        self.assertNotIn("suspend", assert_path.read_text())
+
     def test_other_kinds_are_ignored(self):
         self.write("resources.yaml", textwrap.dedent("""\
             apiVersion: v1

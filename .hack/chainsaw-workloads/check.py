@@ -9,7 +9,10 @@ test cleanup time out.
 This script requires every workload in a `.chainsaw-test` directory to be inert:
 
   - Deployment, StatefulSet, ReplicaSet, and ReplicationController set `spec.replicas: 0`.
-  - CronJob sets `spec.suspend: true`.
+  - CronJob and Job set `spec.suspend: true`.
+
+DaemonSets aren't checked: they have no setting that stops their pods without changing the pod template, which
+the policies under test evaluate.
 
 These resources are exempt:
 
@@ -44,6 +47,7 @@ RULES = {
     "ReplicaSet": ("replicas", "0", "replicas"),
     "ReplicationController": ("replicas", "0", "replicas"),
     "CronJob": ("suspend", "true", "suspend"),
+    "Job": ("suspend", "true", "suspend"),
 }
 
 
@@ -78,12 +82,17 @@ def doc_name(doc):
     return None
 
 
+CHAINSAW_TEST = re.compile(r"^apiVersion:\s*chainsaw\.kyverno\.io/.*\n(?:.*\n)*?kind:\s*Test\b", re.M)
+
+
+def test_files(test_dir):
+    """Return the chainsaw Test files in a test directory, whatever their names."""
+    return [path for path in sorted(test_dir.rglob("*.y*ml")) if CHAINSAW_TEST.search(path.read_text())]
+
+
 def script_text(test_dir):
     """Return the script and command content of the test, where a workload name means the test reads its pods."""
-    text = ""
-    for test_file in test_dir.glob("chainsaw-test.y*ml"):
-        text += test_file.read_text()
-    return text
+    return "".join(test_file.read_text() for test_file in test_files(test_dir))
 
 
 def used_by_scripts(name, scripts):
@@ -120,7 +129,7 @@ def spec_block(doc):
 def assert_only_files(test_dir):
     """Return the files that chainsaw only compares against (assert or error), never creates."""
     created, compared = set(), set()
-    for test_file in test_dir.glob("chainsaw-test.y*ml"):
+    for test_file in test_files(test_dir):
         operation = None
         for line in test_file.read_text().splitlines():
             op = OPERATION.match(line)
@@ -129,7 +138,8 @@ def assert_only_files(test_dir):
                 continue
             ref = FILE_REF.match(line)
             if ref and operation:
-                (compared if operation in ("assert", "error") else created).add((test_dir / ref.group(2)).resolve())
+                target = (test_file.parent / ref.group(2)).resolve()
+                (compared if operation in ("assert", "error") else created).add(target)
     # A CLI test compares its patchedResources to the whole resource, so those files need the field added too.
     patched = set()
     for cli_test in test_dir.parent.glob(".kyverno-test*/kyverno-test.y*ml"):
@@ -178,7 +188,7 @@ def policy_keywords(test_dir):
     """Return the RULES keywords that the policy YAML next to a .chainsaw-test directory mentions."""
     text = ""
     for path in test_dir.parent.glob("*.y*ml"):
-        if path.name != "artifacthub-pkg.yml":
+        if path.name != "artifacthub-pkg.yml" and not path.name.startswith("."):
             text += path.read_text()
     # A CEL field access (`.replicas`, `.?replicas`) or a JSON patch path (`/replicas`), not a word in prose.
     return {keyword for _, _, keyword in RULES.values() if re.search(rf"[./?]{keyword}\b", text)}

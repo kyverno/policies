@@ -3,6 +3,7 @@ kind: Job
 metadata:
   name: job01
 spec:
+  suspend: true
   template:
     spec:
       containers:
@@ -17,6 +18,7 @@ kind: Job
 metadata:
   name: job02
 spec:
+  suspend: true
   ttlSecondsAfterFinished: 300
   template:
     spec:
@@ -37,6 +39,7 @@ metadata:
     name: foo-bar
     uid: abcdef-gehijk-123123-312312
 spec:
+  suspend: true
   template:
     spec:
       containers:
@@ -52,6 +55,7 @@ metadata:
   name: job04
   ownerReferences: []
 spec:
+  suspend: true
   template:
     spec:
       containers:
