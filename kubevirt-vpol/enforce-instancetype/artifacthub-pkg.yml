@@ -1,0 +1,22 @@
+name: enforce-instancetype-vpol
+version: 1.0.0
+displayName: Enforce Instance Type
+description: Require non-empty instance type and preference names on KubeVirt VirtualMachines.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/kubevirt-vpol/enforce-instancetype/enforce-instancetype.yaml
+  ```
+keywords:
+  - kyverno
+  - KubeVirt
+  - CEL Expressions
+readme: |
+  Require non-empty spec.instancetype.name and spec.preference.name on VirtualMachines.
+  This policy denies VirtualMachines that omit either name on creation or update,
+  preserving the behavior of the legacy enforce-instancetype policy.
+annotations:
+  kyverno/category: KubeVirt
+  kyverno/kubernetesVersion: "1.34-1.35"
+  kyverno/subject: VirtualMachine
+digest: d8b48fb9e1892e89aff80066cc557a26c582735cce60380e0d6f066e41ea50cb
+createdAt: "2026-11-20T00:00:00Z"
