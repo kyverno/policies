@@ -1,0 +1,121 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: prevent-disabling-injection-pods
+policies:
+- ../prevent-disabling-injection-pods.yaml
+resources:
+- ../.chainsaw-test/pod-bad.yaml
+- ../.chainsaw-test/pod-good.yaml
+- ../.chainsaw-test/podcontroller-bad.yaml
+- ../.chainsaw-test/podcontroller-good.yaml
+- replicasets.yaml
+results:
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: prevent-disabling-injection-pods
+  resources:
+  - badcronjob-parent
+  - badcronjob01
+  - badcronjob02
+  result: fail
+- isValidatingPolicy: true
+  kind: DaemonSet
+  policy: prevent-disabling-injection-pods
+  resources:
+  - badds01
+  result: fail
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: prevent-disabling-injection-pods
+  resources:
+  - baddeploy-parent
+  - baddeploy01
+  - baddeploy02
+  result: fail
+- isValidatingPolicy: true
+  kind: Job
+  policy: prevent-disabling-injection-pods
+  resources:
+  - badjob01
+  result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: prevent-disabling-injection-pods
+  resources:
+  - badpod-label
+  - badpod01
+  - badpod02
+  result: fail
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: prevent-disabling-injection-pods
+  resources:
+  - badrs01
+  result: fail
+- isValidatingPolicy: true
+  kind: ReplicationController
+  policy: prevent-disabling-injection-pods
+  resources:
+  - badrc01
+  result: fail
+- isValidatingPolicy: true
+  kind: StatefulSet
+  policy: prevent-disabling-injection-pods
+  resources:
+  - badsts01
+  result: fail
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: prevent-disabling-injection-pods
+  resources:
+  - goodcronjob-parent
+  - goodcronjob01
+  - goodcronjob02
+  result: pass
+- isValidatingPolicy: true
+  kind: DaemonSet
+  policy: prevent-disabling-injection-pods
+  resources:
+  - goodds01
+  result: pass
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: prevent-disabling-injection-pods
+  resources:
+  - gooddeploy-parent
+  - gooddeploy01
+  - gooddeploy02
+  result: pass
+- isValidatingPolicy: true
+  kind: Job
+  policy: prevent-disabling-injection-pods
+  resources:
+  - goodjob01
+  result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: prevent-disabling-injection-pods
+  resources:
+  - goodpod-label
+  - goodpod01
+  - goodpod02
+  result: pass
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: prevent-disabling-injection-pods
+  resources:
+  - goodrs01
+  result: pass
+- isValidatingPolicy: true
+  kind: ReplicationController
+  policy: prevent-disabling-injection-pods
+  resources:
+  - goodrc01
+  result: pass
+- isValidatingPolicy: true
+  kind: StatefulSet
+  policy: prevent-disabling-injection-pods
+  resources:
+  - goodsts01
+  result: pass

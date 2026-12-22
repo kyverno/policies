@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: background-injection
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: background-injection
+  template:
+    metadata:
+      labels:
+        app: background-injection
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+        - name: busybox
+          image: ghcr.io/kyverno/test-busybox:1.35

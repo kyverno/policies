@@ -1,0 +1,12 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+scope:
+  apiVersion: apps/v1
+  kind: Deployment
+  name: background-injection
+(results[?policy == 'prevent-disabling-injection-pods']):
+  - result: fail
+    source: KyvernoValidatingPolicy
+    message: >-
+      Remove the sidecar.istio.io/inject annotation from the Pod or Pod template
+      or set it to "true".

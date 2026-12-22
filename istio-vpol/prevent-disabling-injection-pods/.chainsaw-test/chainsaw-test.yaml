@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: prevent-disabling-injection-pods
+spec:
+  steps:
+    - name: create-deployment-before-policy
+      try:
+        - apply:
+            file: deployment-background.yaml
+        - assert:
+            file: deployment-background.yaml
+
+    - name: install-audit-policy-and-check-background-report
+      try:
+        - apply:
+            file: ../prevent-disabling-injection-pods.yaml
+        - assert:
+            resource:
+              apiVersion: policies.kyverno.io/v1
+              kind: ValidatingPolicy
+              metadata:
+                name: prevent-disabling-injection-pods
+              spec:
+                validationActions: [Audit]
+                evaluation:
+                  background:
+                    enabled: true
+        - assert:
+            file: policy-ready.yaml
+        - assert:
+            timeout: 2m
+            file: background-report.yaml
+
+    - name: audit-allows-and-reports-invalid-pod
+      try:
+        - apply:
+            file: pod-audit.yaml
+        - assert:
+            file: pod-audit.yaml
+        - assert:
+            timeout: 2m
+            file: audit-report.yaml
+        - delete:
+            ref:
+              apiVersion: v1
+              kind: Pod
+              name: audit-injection
+        - delete:
+            ref:
+              apiVersion: apps/v1
+              kind: Deployment
+              name: background-injection
+
+    - name: enable-deny-for-admission-checks
+      try:
+        - patch:
+            resource:
+              apiVersion: policies.kyverno.io/v1
+              kind: ValidatingPolicy
+              metadata:
+                name: prevent-disabling-injection-pods
+              spec:
+                validationActions: [Deny]
+        - assert:
+            file: policy-ready.yaml
+        - sleep:
+            duration: 10s
+
+    # Kyverno's default resource filters exclude ReplicaSets. The CLI suite covers them.
+    - name: allow-valid-creates
+      try:
+        - apply:
+            file: pod-good.yaml
+        - assert:
+            file: pod-good.yaml
+        - apply:
+            file: podcontroller-good.yaml
+        - assert:
+            file: podcontroller-good.yaml
+
+    - name: deny-invalid-creates
+      try:
+        - apply:
+            file: pod-bad.yaml
+            expect:
+              - check:
+                  (contains($error, 'Policy prevent-disabling-injection-pods failed')): true
+                  (contains($error, 'Remove the sidecar.istio.io/inject annotation')): true
+        - apply:
+            file: podcontroller-bad.yaml
+            expect:
+              - check:
+                  (contains($error, 'Policy prevent-disabling-injection-pods failed')): true
+                  (contains($error, 'Remove the sidecar.istio.io/inject annotation')): true
+
+    - name: deny-disabling-injection-on-update
+      try:
+        - patch:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: gooddeploy02
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      sidecar.istio.io/inject: "false"
+            expect:
+              - check:
+                  (contains($error, 'Policy prevent-disabling-injection-pods failed')): true
+                  (contains($error, 'Remove the sidecar.istio.io/inject annotation')): true
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: gooddeploy02
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      sidecar.istio.io/inject: "true"
+
+    - name: allow-removing-injection-annotation
+      try:
+        - patch:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: gooddeploy02
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      sidecar.istio.io/inject: null
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: gooddeploy02
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      app.k8s.io/name: busybox
+                      (contains(keys(@), 'sidecar.istio.io/inject')): false

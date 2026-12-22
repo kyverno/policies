@@ -1,0 +1,220 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: baddeploy01
+  name: baddeploy01
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: baddeploy01
+  template:
+    metadata:
+      annotations:
+        sidecar.istio.io/inject: "false"
+        app.k8s.io/name: busybox
+      labels:
+        app: baddeploy01
+    spec:
+      containers:
+      - name: busybox
+        image: ghcr.io/kyverno/test-busybox:1.35
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: baddeploy02
+  name: baddeploy02
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: baddeploy02
+  template:
+    metadata:
+      annotations:
+        app.k8s.io/name: busybox
+        sidecar.istio.io/inject: "false"
+      labels:
+        app: baddeploy02
+    spec:
+      containers:
+      - name: busybox
+        image: ghcr.io/kyverno/test-busybox:1.35
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: badcronjob01
+spec:
+  suspend: true
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            app.k8s.io/name: busybox
+            sidecar.istio.io/inject: "false"
+        spec:
+          containers:
+          - name: hello
+            image: ghcr.io/kyverno/test-busybox:1.35
+            command:
+            - sleep
+            - "3600"
+          restartPolicy: OnFailure
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: badcronjob02
+spec:
+  suspend: true
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            sidecar.istio.io/inject: "false"
+            app.k8s.io/name: busybox
+        spec:
+          containers:
+          - name: hello
+            image: ghcr.io/kyverno/test-busybox:1.35
+            command:
+            - sleep
+            - "3600"
+          restartPolicy: OnFailure
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: baddeploy-parent
+  annotations:
+    sidecar.istio.io/inject: "true"
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: baddeploy-parent
+  template:
+    metadata:
+      labels:
+        app: baddeploy-parent
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+        - name: busybox
+          image: ghcr.io/kyverno/test-busybox:1.35
+          command: ["sleep", "3600"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: badcronjob-parent
+spec:
+  suspend: true
+  schedule: "* * * * *"
+  jobTemplate:
+    metadata:
+      annotations:
+        sidecar.istio.io/inject: "true"
+    spec:
+      template:
+        metadata:
+          labels:
+            app: badcronjob-parent
+          annotations:
+            sidecar.istio.io/inject: "false"
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: busybox
+              image: ghcr.io/kyverno/test-busybox:1.35
+              command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: badrc01
+spec:
+  replicas: 0
+  selector:
+    app: badrc01
+  template:
+    metadata:
+      labels:
+        app: badrc01
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+        - name: busybox
+          image: ghcr.io/kyverno/test-busybox:1.35
+          command: ["sleep", "3600"]
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: badds01
+spec:
+  selector:
+    matchLabels:
+      app: badds01
+  template:
+    metadata:
+      labels:
+        app: badds01
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+        - name: busybox
+          image: ghcr.io/kyverno/test-busybox:1.35
+          command: ["sleep", "3600"]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: badsts01
+spec:
+  serviceName: badsts01
+  replicas: 0
+  selector:
+    matchLabels:
+      app: badsts01
+  template:
+    metadata:
+      labels:
+        app: badsts01
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+        - name: busybox
+          image: ghcr.io/kyverno/test-busybox:1.35
+          command: ["sleep", "3600"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: badjob01
+spec:
+  suspend: true
+  template:
+    metadata:
+      labels:
+        app: badjob01
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: busybox
+          image: ghcr.io/kyverno/test-busybox:1.35
+          command: ["sleep", "3600"]
