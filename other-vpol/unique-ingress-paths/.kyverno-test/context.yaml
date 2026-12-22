@@ -1,0 +1,24 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Context
+metadata:
+  name: unique-ingress-paths
+spec:
+  resources:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: existing
+      # The CLI fake context treats an empty namespace as an exact match.
+      namespace: ""
+      uid: existing
+    spec:
+      rules:
+      - http:
+          paths:
+          - path: /taken
+            pathType: Prefix
+            backend:
+              service:
+                name: app
+                port:
+                  number: 80
