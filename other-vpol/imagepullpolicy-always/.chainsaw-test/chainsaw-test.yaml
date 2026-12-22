@@ -11,6 +11,25 @@ spec:
   - name: step-01
     try:
     - apply:
+        file: ephemeral-rbac.yaml
+    - script:
+        content: |
+          set -eu
+          for attempt in $(seq 1 120); do
+            ready=true
+            for verb in get list watch update; do
+              if ! kubectl auth can-i "$verb" pods --subresource=ephemeralcontainers --as=system:serviceaccount:kyverno:kyverno-admission-controller | grep -qx yes; then
+                ready=false
+              fi
+            done
+            if [ "$ready" = true ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "admission controller lacks pods/ephemeralcontainers permissions" >&2
+          exit 1
+    - apply:
         file: ../imagepullpolicy-always.yaml
     - patch:
         resource:
@@ -41,3 +60,49 @@ spec:
         - check:
             (contains($error, 'Policy imagepullpolicy-always failed')): true
         file: podcontroller-bad.yaml
+  - name: step-03-ephemeralcontainers
+    try:
+    - script:
+        content: |
+          set -eu
+          pod=imagepullpolicy-always-ephemeral-live
+          kubectl apply -f - <<'YAML'
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: imagepullpolicy-always-ephemeral-live
+            namespace: default
+          spec:
+            containers:
+            - name: app
+              image: ghcr.io/kyverno/test-busybox:1.35
+              command: ["sleep", "3600"]
+          YAML
+          kubectl -n default wait --for=jsonpath='{.status.phase}'=Running "pod/$pod" --timeout=120s
+          cat >/tmp/ipp-denied.json <<'JSON'
+          {"spec":{"ephemeralContainers":[{"name":"debug","image":"ghcr.io/kyverno/test-busybox:latest","imagePullPolicy":"IfNotPresent","command":["sleep","3600"]}]}}
+          JSON
+          set +e
+          output=$(kubectl -n default patch pod "$pod" --subresource=ephemeralcontainers --type=strategic --patch-file=/tmp/ipp-denied.json 2>&1)
+          code=$?
+          set -e
+          test "$code" -ne 0
+          printf '%s' "$output" | grep -F "Policy imagepullpolicy-always failed"
+          cat >/tmp/ipp-allowed.json <<'JSON'
+          {"spec":{"ephemeralContainers":[{"name":"debug","image":"ghcr.io/kyverno/test-busybox:latest","imagePullPolicy":"Always","command":["sleep","3600"]}]}}
+          JSON
+          for attempt in $(seq 1 30); do
+            if kubectl -n default patch pod "$pod" --subresource=ephemeralcontainers --type=strategic --patch-file=/tmp/ipp-allowed.json; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "ephemeral container with imagePullPolicy Always was not admitted" >&2
+          exit 1
+    finally:
+    - script:
+        content: kubectl -n default delete pod imagepullpolicy-always-ephemeral-live --ignore-not-found --wait=false
+  - name: step-98
+    try:
+    - delete:
+        file: ephemeral-rbac.yaml
