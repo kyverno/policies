@@ -27,18 +27,10 @@ spec:
   validationActions:
     - Audit
   validations:
-    - expression: >-
-        variables.allContainers.all(container,
-        container.image in exceptions.allowedValues ||
-        !has(image.GetMetadata(container.image).config.created) ||
-        timestamp(image.GetMetadata(container.image).config.created) >=
-        variables.cutoffTime)
+    - expression: size(variables.staleImages) == 0
       messageExpression: >-
         'Images built more than 6 months ago are prohibited. Found stale images:
-        ' + variables.allContainers.filter(container,
-        has(image.GetMetadata(container.image).config.created) &&
-        timestamp(image.GetMetadata(container.image).config.created) <
-        variables.cutoffTime).map(container, container.image).join(', ')
+        ' + variables.staleImages.join(', ')
   variables:
     - expression: >-
         object.spec.containers + object.spec.?initContainers.orValue([]) +
@@ -50,3 +42,14 @@ spec:
       name: maxAgeDuration
     - expression: time.now() - variables.maxAgeDuration
       name: cutoffTime
+    # A multi-platform image exposes its entries under platforms, and a single-platform image exposes config.
+    - expression: >-
+        variables.allContainers.filter(container,
+        !(container.image in exceptions.allowedValues) &&
+        cel.bind(m, image.GetMetadata(container.image),
+        (has(m.platforms)
+        ? m.platforms.map(p, image.GetMetadata(p.reference).config)
+        : (has(m.config) ? [m.config] : [])
+        ).exists(cfg, has(cfg.created) && timestamp(cfg.created) < variables.cutoffTime)
+        )).map(container, container.image)
+      name: staleImages

@@ -28,9 +28,13 @@ spec:
       resources: ["pods"]
   variables:
     - name: imageMetadata
+      # A multi-platform image exposes its entries under platforms; read the manifest of the first entry.
       expression: >-
         object.spec.containers.map(c,
-          exceptions.allowedImages.exists(image, image == c.image) ? {} : image.GetMetadata(c.image)
+          exceptions.allowedImages.exists(image, image == c.image) ? {} :
+          cel.bind(m, image.GetMetadata(c.image),
+            has(m.platforms) && size(m.platforms) > 0 ? image.GetMetadata(m.platforms[0].reference) : m
+          )
         )
   mutations:
   # First, ensure annotations exist

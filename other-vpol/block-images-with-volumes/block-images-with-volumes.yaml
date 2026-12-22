@@ -29,4 +29,13 @@ spec:
         apiVersions: ["v1"]
   validations:
     - message: "Images containing built-in volumes are prohibited."
-      expression: 'variables.allContainers.all(container, (has(exceptions.allowedImages) && container.image in exceptions.allowedImages) || !has(image.GetMetadata(container.image).config.config.Volumes) || size(image.GetMetadata(container.image).config.config.?Volumes.orValue({})) == 0)'
+      # A multi-platform image exposes its entries under platforms, and a single-platform image exposes config.
+      expression: >-
+        variables.allContainers.all(container,
+        (has(exceptions.allowedImages) && container.image in exceptions.allowedImages) ||
+        cel.bind(m, image.GetMetadata(container.image),
+        (has(m.platforms)
+        ? m.platforms.map(p, image.GetMetadata(p.reference).config)
+        : (has(m.config) ? [m.config] : [])
+        ).all(cfg, size(cfg.?config.?Volumes.orValue({})) == 0)
+        ))
