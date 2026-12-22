@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: badvs-mixed
+spec:
+  hosts:
+    - "foo.com"
+    - "*.example.com"
+  gateways:
+    - bookinfo-gateway
+  http:
+    - route:
+        - destination:
+            host: productpage
+            port:
+              number: 9080
