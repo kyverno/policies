@@ -31,6 +31,18 @@ results:
   kind: Pod
   policy: drop-cap-net-raw
   resources:
+  - drop-all-good
+  result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
+  - drop-all-lowercase-good
+  result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
   - exception-net-raw
   result: fail
 - isValidatingPolicy: true
@@ -39,3 +51,27 @@ results:
   resources:
   - exception-net-raw-positive
   result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
+  - drop-all-add-net-raw-bad
+  result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
+  - drop-all-add-other-good
+  result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
+  - drop-all-and-net-raw-add-net-raw-bad
+  result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: drop-cap-net-raw
+  resources:
+  - drop-all-add-all-bad
+  result: fail
