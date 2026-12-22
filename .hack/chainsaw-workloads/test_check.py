@@ -107,6 +107,41 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("CronJob", problems[0])
 
+    def test_replication_controller_is_checked(self):
+        self.write("resources.yaml", DEPLOYMENT.replace("apps/v1", "v1").replace("kind: Deployment", "kind: ReplicationController"))
+        problems = check.process(self.root, fix=False)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("ReplicationController sets spec.replicas: 2", problems[0])
+
+    def test_prose_about_the_field_doesnt_exempt_the_directory(self):
+        (self.policy / "policy.yaml").write_text("description: Spreads replicas of a Deployment across zones.\n")
+        self.write("resources.yaml", DEPLOYMENT)
+        self.assertEqual(len(check.process(self.root, fix=False)), 1)
+
+    def test_patch_path_exempts_the_directory(self):
+        (self.policy / "policy.yaml").write_text("path: /spec/replicas\n")
+        self.write("resources.yaml", DEPLOYMENT)
+        self.assertEqual(check.process(self.root, fix=False), [])
+
+    def test_workload_used_by_a_script_is_exempt(self):
+        (self.tests / "chainsaw-test.yaml").write_text(TEST + """\
+    - script:
+        content: kubectl rollout status deployment/app -n test
+""")
+        self.write("resources.yaml", DEPLOYMENT + "---\n" + CRONJOB)
+        problems = check.process(self.root, fix=False)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("CronJob", problems[0])
+
+    def test_cli_patched_resources_get_the_field_added(self):
+        self.write("resources.yaml", CRONJOB)
+        assert_path = self.write("resources-assert.yaml", CRONJOB)
+        cli = self.policy / ".kyverno-test"
+        cli.mkdir()
+        (cli / "kyverno-test.yaml").write_text("results:\n- patchedResources: ../.chainsaw-test/resources-assert.yaml\n")
+        check.process(self.root, fix=True)
+        self.assertIn("  suspend: true\n", assert_path.read_text())
+
     def test_other_kinds_are_ignored(self):
         self.write("resources.yaml", textwrap.dedent("""\
             apiVersion: v1

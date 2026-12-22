@@ -8,12 +8,17 @@ test cleanup time out.
 
 This script requires every workload in a `.chainsaw-test` directory to be inert:
 
-  - Deployment, StatefulSet, and ReplicaSet set `spec.replicas: 0`.
+  - Deployment, StatefulSet, ReplicaSet, and ReplicationController set `spec.replicas: 0`.
   - CronJob sets `spec.suspend: true`.
 
-A test directory is exempt from a rule when its policy mentions the field (`replicas` or `suspend`), because the test
-then needs the field's real value. To exempt a single resource, add the comment `# chainsaw-workloads: allow` to its
-YAML document.
+These resources are exempt:
+
+  - Every resource in a test directory whose policy reads the field (for example `object.spec.replicas` or a
+    `/spec/replicas` patch path), because the test then needs the field's real value. Prose such as a description
+    doesn't count.
+  - A resource whose name a script or command in the test uses, such as `kubectl exec` or `kubectl rollout status`,
+    because the test reads its pods.
+  - A resource whose YAML document contains the comment `# chainsaw-workloads: allow`.
 
 Usage:
   check.py [ROOT]          report violations and exit 1 if there are any
@@ -37,6 +42,7 @@ RULES = {
     "Deployment": ("replicas", "0", "replicas"),
     "StatefulSet": ("replicas", "0", "replicas"),
     "ReplicaSet": ("replicas", "0", "replicas"),
+    "ReplicationController": ("replicas", "0", "replicas"),
     "CronJob": ("suspend", "true", "suspend"),
 }
 
@@ -52,6 +58,36 @@ def split_docs(lines):
     if current:
         docs.append(current)
     return docs
+
+
+NAME = re.compile(r"^  name:\s*['\"]?([A-Za-z0-9.-]+)")
+
+
+def doc_name(doc):
+    in_metadata = False
+    for line in doc:
+        text = line.rstrip("\n")
+        if text == "metadata:":
+            in_metadata = True
+        elif TOP_LEVEL_KEY.match(text):
+            in_metadata = False
+        elif in_metadata:
+            match = NAME.match(text)
+            if match:
+                return match.group(1)
+    return None
+
+
+def script_text(test_dir):
+    """Return the script and command content of the test, where a workload name means the test reads its pods."""
+    text = ""
+    for test_file in test_dir.glob("chainsaw-test.y*ml"):
+        text += test_file.read_text()
+    return text
+
+
+def used_by_scripts(name, scripts):
+    return bool(name) and re.search(rf"(?<![A-Za-z0-9.-]){re.escape(name)}(?![A-Za-z0-9.-])", scripts) is not None
 
 
 def doc_kind(doc):
@@ -94,16 +130,23 @@ def assert_only_files(test_dir):
             ref = FILE_REF.match(line)
             if ref and operation:
                 (compared if operation in ("assert", "error") else created).add((test_dir / ref.group(2)).resolve())
-    return compared - created
+    # A CLI test compares its patchedResources to the whole resource, so those files need the field added too.
+    patched = set()
+    for cli_test in test_dir.parent.glob(".kyverno-test*/kyverno-test.y*ml"):
+        for match in re.finditer(r"^\s*(?:-\s+)?patchedResources?:\s*['\"]?([^'\"#\s]+)", cli_test.read_text(), re.M):
+            patched.add((cli_test.parent / match.group(1)).resolve())
+    return compared - created - patched
 
 
-def check_doc(doc, exempt_fields, fix, insert=True):
+def check_doc(doc, exempt_fields, fix, insert=True, scripts=""):
     """Return (new doc, list of problems). The doc is rewritten only when fix is True.
 
     When insert is False (a file chainsaw only asserts against), a missing field is left alone.
     """
     kind = doc_kind(doc)
     if kind not in RULES or any(ALLOW_MARKER in line for line in doc):
+        return doc, []
+    if used_by_scripts(doc_name(doc), scripts):
         return doc, []
     field, value, keyword = RULES[kind]
     if keyword in exempt_fields:
@@ -137,7 +180,8 @@ def policy_keywords(test_dir):
     for path in test_dir.parent.glob("*.y*ml"):
         if path.name != "artifacthub-pkg.yml":
             text += path.read_text()
-    return {keyword for _, _, keyword in RULES.values() if re.search(rf"\b{keyword}\b", text)}
+    # A CEL field access (`.replicas`, `.?replicas`) or a JSON patch path (`/replicas`), not a word in prose.
+    return {keyword for _, _, keyword in RULES.values() if re.search(rf"[./?]{keyword}\b", text)}
 
 
 def process(root, fix):
@@ -147,13 +191,19 @@ def process(root, fix):
             continue
         exempt = policy_keywords(test_dir)
         compare_only = assert_only_files(test_dir)
+        scripts = "\n".join(
+            line for line in script_text(test_dir).splitlines()
+            if not FILE_REF.match(line) and not re.match(r"^\s*(name|- name):", line)
+        )
         for path in sorted(test_dir.rglob("*.y*ml")):
             lines = path.read_text().splitlines(keepends=True)
             if lines and not lines[-1].endswith("\n"):
                 lines[-1] += "\n"
             new_docs, changed = [], False
             for doc in split_docs(lines):
-                new_doc, found = check_doc(doc, exempt, fix, insert=path.resolve() not in compare_only)
+                new_doc, found = check_doc(
+                    doc, exempt, fix, insert=path.resolve() not in compare_only, scripts=scripts
+                )
                 problems.extend(f"{path.relative_to(root)}: {p}" for p in found)
                 changed = changed or new_doc is not doc
                 new_docs.append(new_doc)

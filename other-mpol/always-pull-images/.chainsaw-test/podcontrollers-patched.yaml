@@ -28,6 +28,7 @@ kind: CronJob
 metadata:
   name: cronjob01
 spec:
+  suspend: true
   schedule: "* * * * *"
   jobTemplate:
     spec:
@@ -104,7 +105,7 @@ kind: ReplicationController
 metadata:
   name: replicationcontroller01
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     app: busybox
   template:
