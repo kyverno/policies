@@ -14,6 +14,10 @@ This script requires every workload in a `.chainsaw-test` directory to be inert:
 DaemonSets aren't checked: they have no setting that stops their pods without changing the pod template, which
 the policies under test evaluate.
 
+The rules apply to resources in their own files and to inline `resource:` objects in chainsaw Test files. A
+missing field is added only where the test creates the resource (`apply` or `create`), not where it asserts or
+patches it.
+
 These resources are exempt:
 
   - Every resource in a test directory whose policy reads the field (for example `object.spec.replicas` or a
@@ -90,9 +94,27 @@ def test_files(test_dir):
     return [path for path in sorted(test_dir.rglob("*.y*ml")) if CHAINSAW_TEST.search(path.read_text())]
 
 
+SCRIPT_KEY = re.compile(r"^(\s*)(?:-\s+)?(script|command):")
+
+
 def script_text(test_dir):
-    """Return the script and command content of the test, where a workload name means the test reads its pods."""
-    return "".join(test_file.read_text() for test_file in test_files(test_dir))
+    """Return the script and command blocks of the test, where a workload name means the test reads its pods."""
+    blocks = []
+    for test_file in test_files(test_dir):
+        lines = test_file.read_text().splitlines()
+        i = 0
+        while i < len(lines):
+            match = SCRIPT_KEY.match(lines[i])
+            if not match:
+                i += 1
+                continue
+            key_indent = len(lines[i]) - len(lines[i].lstrip(" "))
+            end = i + 1
+            while end < len(lines) and (not lines[end].strip() or len(lines[end]) - len(lines[end].lstrip(" ")) > key_indent):
+                end += 1
+            blocks.extend(lines[i:end])
+            i = end
+    return "\n".join(blocks)
 
 
 def used_by_scripts(name, scripts):
@@ -184,6 +206,45 @@ def check_doc(doc, exempt_fields, fix, insert=True, scripts=""):
     return doc, [problem]
 
 
+INLINE_RESOURCE = re.compile(r"^(\s*)(?:-\s+)?resource:\s*$")
+
+
+def check_inline(lines, exempt_fields, fix, scripts):
+    """Check the inline `resource:` objects of a chainsaw Test file. Return (new lines, problems)."""
+    problems, out, i, operation = [], [], 0, None
+    while i < len(lines):
+        line = lines[i]
+        op = OPERATION.match(line.rstrip("\n"))
+        if op:
+            operation = op.group(2)
+        match = INLINE_RESOURCE.match(line.rstrip("\n"))
+        if not match:
+            out.append(line)
+            i += 1
+            continue
+        out.append(line)
+        key_indent = len(line) - len(line.lstrip(" "))
+        end = i + 1
+        while end < len(lines):
+            text = lines[end].rstrip("\n")
+            if text.strip() and len(text) - len(text.lstrip(" ")) <= key_indent:
+                break
+            end += 1
+        block = lines[i + 1:end]
+        content = [b for b in block if b.strip()]
+        if content:
+            base = min(len(b) - len(b.lstrip(" ")) for b in content)
+            doc = [b[base:] if b.strip() else b for b in block]
+            new_doc, found = check_doc(
+                doc, exempt_fields, fix, insert=operation in ("apply", "create"), scripts=scripts
+            )
+            problems.extend(f"inline {p}" for p in found)
+            block = [(" " * base + b) if b.strip() else b for b in new_doc]
+        out.extend(block)
+        i = end
+    return out, problems
+
+
 def policy_keywords(test_dir):
     """Return the RULES keywords that the policy YAML next to a .chainsaw-test directory mentions."""
     text = ""
@@ -201,10 +262,8 @@ def process(root, fix):
             continue
         exempt = policy_keywords(test_dir)
         compare_only = assert_only_files(test_dir)
-        scripts = "\n".join(
-            line for line in script_text(test_dir).splitlines()
-            if not FILE_REF.match(line) and not re.match(r"^\s*(name|- name):", line)
-        )
+        scripts = script_text(test_dir)
+        tests = {path.resolve() for path in test_files(test_dir)}
         for path in sorted(test_dir.rglob("*.y*ml")):
             lines = path.read_text().splitlines(keepends=True)
             if lines and not lines[-1].endswith("\n"):
@@ -217,8 +276,14 @@ def process(root, fix):
                 problems.extend(f"{path.relative_to(root)}: {p}" for p in found)
                 changed = changed or new_doc is not doc
                 new_docs.append(new_doc)
+            new_lines = [line for doc in new_docs for line in doc]
+            if path.resolve() in tests:
+                inline_lines, found = check_inline(new_lines, exempt, fix, scripts)
+                problems.extend(f"{path.relative_to(root)}: {p}" for p in found)
+                changed = changed or inline_lines != new_lines
+                new_lines = inline_lines
             if fix and changed:
-                path.write_text("".join(line for doc in new_docs for line in doc))
+                path.write_text("".join(new_lines))
     return problems
 
 

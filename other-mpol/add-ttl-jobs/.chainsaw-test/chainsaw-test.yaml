@@ -50,6 +50,7 @@ spec:
             name: exception-job
             namespace: default
           spec:
+            suspend: true
             template:
               spec:
                 containers: [{name: app, image: nginx:latest}]

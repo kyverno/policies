@@ -163,6 +163,54 @@ class CheckTest(unittest.TestCase):
         check.process(self.root, fix=True)
         self.assertNotIn("suspend", assert_path.read_text())
 
+    def test_inline_resources_are_checked(self):
+        inline = """\
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: test
+spec:
+  steps:
+  - try:
+    - apply:
+        resource:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: app
+          spec:
+            template:
+              spec:
+                containers: [{name: app, image: busybox}]
+    - assert:
+        resource:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: app
+          spec:
+            template: {}
+"""
+        test_path = self.write("chainsaw-test.yaml", inline)
+        self.assertEqual(len(check.process(self.root, fix=False)), 1)
+        check.process(self.root, fix=True)
+        text = test_path.read_text()
+        self.assertEqual(text.count("            replicas: 0\n"), 1)
+        self.assertIn("    - apply:\n        resource:\n          apiVersion: apps/v1\n", text)
+        self.assertEqual(check.process(self.root, fix=False), [])
+
+    def test_names_outside_scripts_dont_exempt(self):
+        (self.tests / "chainsaw-test.yaml").write_text(TEST + """\
+    - apply:
+        resource:
+          kind: PolicyException
+          spec:
+            matchConditions:
+            - expression: object.metadata.name == 'app'
+""")
+        self.write("resources.yaml", DEPLOYMENT)
+        self.assertEqual(len(check.process(self.root, fix=False)), 1)
+
     def test_other_kinds_are_ignored(self):
         self.write("resources.yaml", textwrap.dedent("""\
             apiVersion: v1
