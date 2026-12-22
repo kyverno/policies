@@ -1,0 +1,22 @@
+name: restart-deployment-on-secret-change
+version: 1.0.0
+displayName: Restart Deployment On Secret Change
+createdAt: "2023-04-10T20:30:06.000Z"
+description: >-
+  If Secrets are mounted in ways which do not naturally allow updates to be live refreshed it may be necessary to modify a Deployment. This policy watches a Secret and if it changes will write an annotation to one or more target Deployments thus triggering a new rollout and thereby refreshing the referred Secret. Use of this policy requires granting the Kyverno background-controller ServiceAccount permission to update target Deployments and a narrowly scoped Role/RoleBinding granting `get` on the triggering Secret (see `.chainsaw-test/secret-rbac.yaml`, adapting `metadata.namespace` and `rules[].resourceNames` to your target namespace and Secret name).
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/other-mpol/restart-deployment-on-secret-change/restart-deployment-on-secret-change.yaml
+  ```
+keywords:
+  - kyverno
+  - other
+readme: |
+  If Secrets are mounted in ways which do not naturally allow updates to be live refreshed it may be necessary to modify a Deployment. This policy watches a Secret and if it changes will write an annotation to one or more target Deployments thus triggering a new rollout and thereby refreshing the referred Secret. Use of this policy requires granting the `kyverno-background-controller` ServiceAccount permission to update target `deployments` in `apps` and a narrowly scoped `Role`/`RoleBinding` granting `get` on the triggering Secret (see [secret-rbac.yaml](https://github.com/kyverno/policies/blob/main/other-mpol/restart-deployment-on-secret-change/.chainsaw-test/secret-rbac.yaml)). Adapt `metadata.namespace` (on both `Role` and `RoleBinding`) and `rules[].resourceNames` to your target namespace and Secret name.
+  
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "Other"
+  kyverno/kubernetesVersion: "1.23"
+  kyverno/subject: "Deployment"
+digest: 10b7ee2071b011d479195013c8d409e07d2f5cd58bd33fb04be466b8d658ec15
