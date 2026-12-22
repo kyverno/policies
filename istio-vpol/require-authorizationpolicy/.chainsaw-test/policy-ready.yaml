@@ -1,0 +1,15 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-authorizationpolicy
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: true
+status:
+  conditionStatus:
+    (conditions[?type == 'RBACPermissionsGranted']):
+      - status: "True"
+    (conditions[?type == 'WebhookConfigured']):
+      - status: "True"

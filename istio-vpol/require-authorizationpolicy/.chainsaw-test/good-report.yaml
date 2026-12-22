@@ -1,0 +1,9 @@
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+scope:
+  apiVersion: v1
+  kind: Namespace
+  name: istio-reqauthzpol-good-ns
+(results[?policy == 'require-authorizationpolicy']):
+  - result: pass
+    source: KyvernoValidatingPolicy

@@ -1,0 +1,33 @@
+name: require-authorizationpolicy-vpol
+version: 1.0.0
+displayName: Require Istio AuthorizationPolicy in ValidatingPolicy
+description: >-
+  Reports Namespaces that contain no Istio AuthorizationPolicy. Checks run on
+  creation, on updates, and during background scans.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/istio-vpol/require-authorizationpolicy/require-authorizationpolicy.yaml
+  ```
+keywords:
+  - kyverno
+  - Istio
+  - ValidatingPolicy
+readme: |
+  Each Namespace must contain at least one Istio `AuthorizationPolicy`. Kyverno
+  counts only policies in the Namespace being evaluated. It does not inspect
+  their rules or check which workloads they cover.
+
+  A new Namespace usually has no AuthorizationPolicy yet. Audit mode allows the
+  Namespace to be created and reports the missing policy. Once you add an
+  AuthorizationPolicy, the next Namespace update or background scan can report
+  a pass.
+
+  The cluster must serve `security.istio.io/v1beta1` AuthorizationPolicies.
+  Kyverno's admission and reports controllers need `get`, `list`, and `watch`
+  permissions on `authorizationpolicies` in the `security.istio.io` API group.
+annotations:
+  kyverno/category: "Istio in ValidatingPolicy"
+  kyverno/kubernetesVersion: "1.30+"
+  kyverno/subject: "Namespace"
+digest: 55d2a80596d2c271cc3ab23552f2db457eb479b0a880cbd719e9d2c153fe94b3
+createdAt: "2026-12-20T15:46:52Z"

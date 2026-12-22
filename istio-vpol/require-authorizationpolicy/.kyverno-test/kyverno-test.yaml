@@ -1,0 +1,23 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-authorizationpolicy
+policies:
+  - ../require-authorizationpolicy.yaml
+resources:
+  - resource.yaml
+clusterResources:
+  - context.yaml
+results:
+  - isValidatingPolicy: true
+    kind: Namespace
+    policy: require-authorizationpolicy
+    resources:
+      - istio-reqauthzpol-good-ns
+    result: pass
+  - isValidatingPolicy: true
+    kind: Namespace
+    policy: require-authorizationpolicy
+    resources:
+      - istio-reqauthzpol-bad-ns
+    result: fail
