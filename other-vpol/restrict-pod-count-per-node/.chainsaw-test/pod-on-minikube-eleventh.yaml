@@ -1,0 +1,21 @@
+# Persist an eleventh Pod; the count is now above the limit. Keep an explicit
+# Namespace so Chainsaw does not create an auto-generated one for this fixture.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp-pod-eleventh-stored
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: nginx
+      name: myapp-pod

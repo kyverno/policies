@@ -1,0 +1,225 @@
+# Eleven Pods assigned to `minikube`, seeded while the policy is in Audit mode.
+# The test creates a `minikube` Node fixture so PodGC does not delete these
+# Pending Pods while Deny assertions run, and the Pods tolerate the Node's
+# NotReady/Unreachable taints because the fixture has no kubelet. The suite
+# then patches the policy to Deny and deletes two of them to test the 9 -> 10
+# boundary.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-01
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-02
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-03
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-04
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-05
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-06
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-07
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-08
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-09
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-10
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: limit-pod-11
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  nodeName: minikube
+  tolerations:
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+  containers:
+    - image: registry.k8s.io/pause:3.9
+      name: pause

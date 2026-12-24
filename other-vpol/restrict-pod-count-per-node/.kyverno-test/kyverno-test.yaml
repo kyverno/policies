@@ -1,0 +1,323 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-under-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-on-minikube.yaml
+context: context-under-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod
+  result: pass
+---
+# Per #1689, 10 or fewer existing Pods on minikube pass: the request is
+# denied only when the existing count is greater than 10.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-at-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-on-minikube.yaml
+context: context-at-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod
+  result: pass
+---
+# The incoming Pod's nodeName is not consulted. Over the limit, every CREATE
+# is denied, including one explicitly assigned to another Node.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-over-limit-other-node
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-on-other-node.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod-other-node
+  result: fail
+---
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-over-limit-on-minikube
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-on-minikube.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod
+  result: fail
+---
+# The check uses the existing Pod count, so the incoming Pod's nodeName is not
+# required. At 10 existing Pods the CREATE passes; the scheduler may still bind
+# this Pod to minikube later, which is why this is not a hard scheduler quota.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-unscheduled-not-limited
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-unscheduled.yaml
+context: context-at-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod-unscheduled
+  result: pass
+---
+# Over the limit, every CREATE is denied, including one for an unscheduled Pod.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-over-limit-unscheduled
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-unscheduled.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod-unscheduled
+  result: fail
+---
+# Admission-time snapshot limitation: both Pods are evaluated against the same
+# mocked context (9 Pods on minikube), which models two requests reading the
+# same count before either is persisted. This is not a live concurrency test;
+# it demonstrates why the policy is not a hard quota. A real race can admit
+# both Pods and leave the Node above the limit.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-two-creates-same-snapshot
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-snapshot-a.yaml
+- resource-snapshot-b.yaml
+context: context-under-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: restrict-pod-count
+  resources:
+  - myapp-pod-snapshot-a
+  - myapp-pod-snapshot-b
+  result: pass
+---
+# Pod controller autogeneration: with 9 Pods on minikube, a Deployment whose
+# Pod template targets minikube is allowed and would become the tenth Pod.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-deployment-on-minikube-under-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-deployment-on-minikube.yaml
+context: context-under-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: restrict-pod-count
+  resources:
+  - myapp-deployment-on-minikube
+  result: pass
+---
+# Pod controller autogeneration: with 10 Pods on minikube, a Deployment is
+# allowed because the check only denies when the existing count is above 10.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-deployment-on-minikube-at-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-deployment-on-minikube.yaml
+context: context-at-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: restrict-pod-count
+  resources:
+  - myapp-deployment-on-minikube
+  result: pass
+---
+# Pod controller autogeneration: the same Deployment is rejected when the
+# existing count is already over the limit.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-deployment-on-minikube-over-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-deployment-on-minikube.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: restrict-pod-count
+  resources:
+  - myapp-deployment-on-minikube
+  result: fail
+---
+# Pod controller autogeneration: over the limit, every CREATE is denied,
+# including a Deployment whose template targets another Node.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-deployment-on-other-node-over-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-deployment-on-other-node.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: restrict-pod-count
+  resources:
+  - myapp-deployment-on-other-node
+  result: fail
+---
+# Pod controller autogeneration: the incoming template's nodeName is not part
+# of the check, so an unscheduled template is denied over the limit too.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-deployment-unscheduled-over-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-deployment-unscheduled.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: restrict-pod-count
+  resources:
+  - myapp-deployment-unscheduled
+  result: fail
+---
+# Pod controller autogeneration: StatefulSet uses the same direct Pod template
+# path as Deployment and is rejected when the count is over the limit.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-statefulset-over-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-statefulset-on-minikube.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: StatefulSet
+  policy: restrict-pod-count
+  resources:
+  - myapp-statefulset-on-minikube
+  result: fail
+---
+# Pod controller autogeneration: CronJob uses a nested jobTemplate path, so
+# this covers the non-uniform controller template shape as well.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-cronjob-over-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-cronjob-on-minikube.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: restrict-pod-count
+  resources:
+  - myapp-cronjob-on-minikube
+  result: fail
+---
+# Pod controller autogeneration: DaemonSet uses a direct Pod template path and
+# is rejected when the count is over the limit.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-daemonset-over-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-daemonset-on-minikube.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: DaemonSet
+  policy: restrict-pod-count
+  resources:
+  - myapp-daemonset-on-minikube
+  result: fail
+---
+# Pod controller autogeneration: Job uses a direct Pod template path and is
+# rejected when the count is over the limit.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-job-over-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-job-on-minikube.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: Job
+  policy: restrict-pod-count
+  resources:
+  - myapp-job-on-minikube
+  result: fail
+---
+# Pod controller autogeneration: ReplicaSet uses a direct Pod template path
+# and is rejected when the count is over the limit.
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-pod-count-autogen-replicaset-over-limit
+policies:
+- ../restrict-pod-count-per-node.yaml
+resources:
+- resource-replicaset-on-minikube.yaml
+context: context-over-limit.yaml
+results:
+- isValidatingPolicy: true
+  kind: ReplicaSet
+  policy: restrict-pod-count
+  resources:
+  - myapp-replicaset-on-minikube
+  result: fail

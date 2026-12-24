@@ -1,0 +1,23 @@
+# Pod controller autogeneration: a Deployment whose Pod template targets
+# `minikube` must be evaluated by the generated controller rule.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-deployment-on-minikube
+  namespace: restrict-pod-count-ns
+  labels:
+    app: restrict-pod-count
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: myapp-deployment-on-minikube
+  template:
+    metadata:
+      labels:
+        app: myapp-deployment-on-minikube
+    spec:
+      nodeName: minikube
+      containers:
+        - image: registry.k8s.io/pause:3.9
+          name: pause
