@@ -9,6 +9,12 @@ spec:
   containers:
   - name: app
     image: registry.io/org/app:v1
+  - name: docker-hub
+    image: registry.io/library/busybox:1.28
+  - name: docker-hub-canonical
+    image: registry.io/team/app:1
+  - name: implicit-registry
+    image: registry.io/busybox
   initContainers:
   - name: init
     image: registry.io/tools/setup@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

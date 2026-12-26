@@ -30,8 +30,10 @@ spec:
               Object.spec.containers{
                 name: container.name,
                 image: container.image.startsWith("registry.io/") ? container.image :
-                "registry.io/" + (container.image.matches("^(localhost|[^/]+[.:][^/]*)/") ?
-                  container.image.split("/", 2)[1] : container.image)
+                "registry.io/" + (
+                  container.image.startsWith(image(container.image).registry() + "/") ||
+                  container.image.startsWith("docker.io/") ?
+                    container.image.split("/", 2)[1] : container.image)
               }
             ),
             initContainers: has(object.spec.initContainers) ?
@@ -40,8 +42,10 @@ spec:
                 Object.spec.initContainers{
                   name: container.name,
                   image: container.image.startsWith("registry.io/") ? container.image :
-                  "registry.io/" + (container.image.matches("^(localhost|[^/]+[.:][^/]*)/") ?
-                    container.image.split("/", 2)[1] : container.image)
+                  "registry.io/" + (
+                    container.image.startsWith(image(container.image).registry() + "/") ||
+                    container.image.startsWith("docker.io/") ?
+                      container.image.split("/", 2)[1] : container.image)
                 }
               ) : []
           }
