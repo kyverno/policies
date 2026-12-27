@@ -14,6 +14,16 @@ spec:
             name: example
             port:
               number: 80
+  - host: app.old.com.example.org
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: example
+            port:
+              number: 80
   tls:
   - hosts: [app.old.com.example.org]
     secretName: app.old.com

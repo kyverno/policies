@@ -29,11 +29,11 @@ spec:
     - patchType: JSONPatch
       jsonPatch:
         expression: |
-          object.spec.?rules.orValue([]).map(rule, 
+          object.spec.?rules.orValue([]).transformList(index, rule,
             has(rule.host) && rule.host.contains('.old.com') ?
             JSONPatch{
               op: "replace",
-              path: "/spec/rules/" + string(object.spec.rules.indexOf(rule)) + "/host",
+              path: "/spec/rules/" + string(index) + "/host",
               value: rule.host.replace('.old.com', '.new.com')
             } : null
           ).filter(patch, patch != null)
