@@ -29,6 +29,10 @@ spec:
         file: pod-patched02.yaml
     - assert:
         file: pod-patched03.yaml
+    - create:
+        file: ../.kyverno-test/preserve-path.yaml
+    - assert:
+        file: ../.kyverno-test/preserve-path-patched.yaml
   - name: step-03
     try:
     - apply:

@@ -18,7 +18,7 @@ spec:
 
   matchConditions:
     - name: has-vault-inject-annotation
-      expression: "has(object.metadata.annotations) && object.metadata.annotations['vault.hashicorp.com/agent-inject'] == 'true'"
+      expression: "object.metadata.?annotations[?'vault.hashicorp.com/agent-inject'].orValue('') == 'true'"
 
   variables:
     - name: containers
@@ -36,8 +36,7 @@ spec:
       jsonPatch:
         expression: >-
           variables.hasVaultAgent &&
-          has(object.metadata.annotations) &&
-          object.metadata.annotations['vault.hashicorp.com/agent-inject'] == 'true' ?
+          object.metadata.?annotations[?'vault.hashicorp.com/agent-inject'].orValue('') == 'true' ?
           [
             JSONPatch{
               op: "replace",

@@ -6,6 +6,7 @@ policies:
 - ../mitigate-log4shell.yaml
 resources:
 - resource.yaml
+- replica-workloads.yaml
 results:
 - kind: Pod
   patchedResources: patchedResource.yaml
@@ -19,5 +20,17 @@ results:
   policy: log4shell-mitigation
   resources:
   - demo-pod02
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicaSet
+  patchedResources: replica-workloads-patched.yaml
+  policy: log4shell-mitigation
+  resources: [replica-set]
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicationController
+  patchedResources: replica-workloads-patched.yaml
+  policy: log4shell-mitigation
+  resources: [replication-controller]
   result: pass
   isMutatingPolicy: true

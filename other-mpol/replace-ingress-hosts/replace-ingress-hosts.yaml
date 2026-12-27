@@ -9,7 +9,7 @@ metadata:
     policies.kyverno.io/minversion: 1.17.0
     policies.kyverno.io/description: >-
       An Ingress may specify host names at a variety of locations in the same resource.
-      This policy replaces host names that end with `old.com` with `new.com` in all
+      This policy replaces occurrences of `.old.com` with `.new.com` in all
       relevant fields including spec.rules[].host, spec.tls[].hosts[], and spec.tls[].secretName.
 spec:
   matchConstraints:
@@ -29,11 +29,11 @@ spec:
     - patchType: JSONPatch
       jsonPatch:
         expression: |
-          object.spec.?rules.orValue([]).map(rule, 
-            has(rule.host) && rule.host.endsWith('.old.com') ?
+          object.spec.?rules.orValue([]).transformList(index, rule,
+            has(rule.host) && rule.host.contains('.old.com') ?
             JSONPatch{
               op: "replace",
-              path: "/spec/rules/" + string(object.spec.rules.indexOf(rule)) + "/host",
+              path: "/spec/rules/" + string(index) + "/host",
               value: rule.host.replace('.old.com', '.new.com')
             } : null
           ).filter(patch, patch != null)
@@ -46,10 +46,10 @@ spec:
             value: object.spec.tls.map(tlsEntry,
               has(tlsEntry.hosts) ?
                 (has(tlsEntry.secretName) ? {
-                  "hosts": dyn(tlsEntry.hosts.map(host, host.endsWith('.old.com') ? host.replace('.old.com', '.new.com') : host)),
+                  "hosts": dyn(tlsEntry.hosts.map(host, host.replace('.old.com', '.new.com'))),
                   "secretName": dyn(tlsEntry.secretName.replace('.old.com', '.new.com'))
                 } : {
-                  "hosts": tlsEntry.hosts.map(host, host.endsWith('.old.com') ? host.replace('.old.com', '.new.com') : host)
+                  "hosts": tlsEntry.hosts.map(host, host.replace('.old.com', '.new.com'))
                 }) :
                 (has(tlsEntry.secretName) ? {
                   "secretName": tlsEntry.secretName.replace('.old.com', '.new.com')

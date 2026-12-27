@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: external-registry
+  namespace: prepend-image-registry
+spec:
+  schedulingGates:
+  - name: kyverno.io/policy-test
+  containers:
+  - name: app
+    image: quay.io/org/app:v1
+  - name: docker-hub
+    image: docker.io/library/busybox:1.28
+  - name: docker-hub-canonical
+    image: index.docker.io/team/app:1
+  - name: implicit-registry
+    image: busybox
+  initContainers:
+  - name: init
+    image: registry.example:5000/tools/setup@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

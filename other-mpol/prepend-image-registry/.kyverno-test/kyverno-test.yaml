@@ -9,6 +9,7 @@ resources:
 - resourceFailed.yaml
 - withoutinitcontainer.yaml
 - already-prefixed.yaml
+- external-registry.yaml
 results:
 - kind: Pod
   patchedResources: patchedResource.yaml
@@ -36,5 +37,11 @@ results:
   policy: prepend-registry
   resources:
   - already-prefixed
+  result: pass
+  isMutatingPolicy: true
+- kind: Pod
+  patchedResources: external-registry-patched.yaml
+  policy: prepend-registry
+  resources: [external-registry]
   result: pass
   isMutatingPolicy: true

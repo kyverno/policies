@@ -6,6 +6,7 @@ policies:
 - ../replace-image-registry.yaml
 resources:
 - resource.yaml
+- preserve-path.yaml
 results:
 - kind: Pod
   patchedResources: patchedResource1.yaml
@@ -19,5 +20,11 @@ results:
   policy: replace-image-registry
   resources:
   - myapp-pod2
+  result: pass
+  isMutatingPolicy: true
+- kind: Pod
+  patchedResources: preserve-path-patched.yaml
+  policy: replace-image-registry
+  resources: [preserve-image-path]
   result: pass
   isMutatingPolicy: true

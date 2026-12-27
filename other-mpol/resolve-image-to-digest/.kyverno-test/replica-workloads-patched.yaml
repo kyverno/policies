@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replica-set
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: replica-set
+  template:
+    metadata:
+      labels:
+        app: replica-set
+    spec:
+      initContainers:
+      - name: init
+        image: registry.example/mutate:1
+      containers:
+      - name: app
+        image: registry.example/mutate:1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: replication-controller
+spec:
+  replicas: 0
+  selector:
+    app: replication-controller
+  template:
+    metadata:
+      labels:
+        app: replication-controller
+    spec:
+      initContainers:
+      - name: init
+        image: registry.example/mutate:1
+      containers:
+      - name: app
+        image: registry.example/mutate:1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

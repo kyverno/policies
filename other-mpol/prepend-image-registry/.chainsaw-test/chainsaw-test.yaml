@@ -49,6 +49,10 @@ spec:
         file: exception-patched.yaml
     - assert:
         file: pods-patched.yaml
+    - create:
+        file: ../.kyverno-test/external-registry.yaml
+    - assert:
+        file: ../.kyverno-test/external-registry-patched.yaml
     - error:
         file: ../.kyverno-test/patchedResourceWithoutInitContainer.yaml
     - error:

@@ -9,6 +9,7 @@ resources:
 - exception-resource.yaml
 - ../.chainsaw-test/kuttlresource.yaml
 - optional-tls-resource.yaml
+- nested-domain.yaml
 exceptions:
 - exception.yaml
 results:
@@ -34,4 +35,10 @@ results:
   policy: replace-ingress-hosts
   resources: [exception-ingress]
   result: skip
+  isMutatingPolicy: true
+- kind: Ingress
+  patchedResources: nested-domain-patched.yaml
+  policy: replace-ingress-hosts
+  resources: [nested-domain]
+  result: pass
   isMutatingPolicy: true

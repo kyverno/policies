@@ -3,7 +3,7 @@ version: 1.0.0
 displayName: Prepend Image Registry
 createdAt: "2023-04-10T20:30:05.000Z"
 description: >-
-  Pulling images from outside registries may be undesirable due to untrustworthiness or simply because the traffic results in an excess of bandwidth usage. Instead of blocking them, they can be mutated to divert to an internal registry which may already contain them or function as a pull-through proxy. This policy prepends all images in both containers and initContainers to come from `registry.io`.
+  Directs container and init container images to registry.io while preserving the repository path, tag, and digest.
 install: |-
   ```shell
   kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/other-mpol/prepend-image-registry/prepend-image-registry.yaml
@@ -12,7 +12,7 @@ keywords:
   - kyverno
   - Other
 readme: |
-  Pulling images from outside registries may be undesirable due to untrustworthiness or simply because the traffic results in an excess of bandwidth usage. Instead of blocking them, they can be mutated to divert to an internal registry which may already contain them or function as a pull-through proxy. This policy prepends all images in both containers and initContainers to come from `registry.io`.
+  Directs container and init container images to registry.io while preserving the repository path, tag, and digest.
   
   ### Fine-grained PolicyException use
 
@@ -21,7 +21,9 @@ readme: |
   `spec.matchConditions` using the exact request identity.
   Kyverno exposes matching exceptions' `spec.images` as `exceptions.allowedImages`.
   Exact matches against the incoming image preserve the regular or init container.
-  Other images receive the `registry.io/` prefix unless already prefixed.
+  For other images, a source registry is replaced with `registry.io/`.
+  Repository paths, tags, and digests are preserved. Images already using
+  `registry.io/` remain unchanged.
   See the [tested example](https://github.com/kyverno/policies/blob/main/other-mpol/prepend-image-registry/.chainsaw-test/exception.yaml).
   With PolicyException support disabled, or when no exception matches, the
   policy keeps its normal mutation behavior.
@@ -31,4 +33,4 @@ annotations:
   kyverno/category: "Other"
   kyverno/kubernetesVersion: "1.21"
   kyverno/subject: "Pod"
-digest: e42b5ddaa705878c5661214d465c82399b7cda4e2ae083b12882e3174c319104
+digest: bd8f89ed66ad1612a1874985ad3358f018efc5ac820f2f03b507a5abc0616e80

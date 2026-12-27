@@ -31,7 +31,7 @@ spec:
   
   matchConditions:
     - name: has-vault-inject-annotation
-      expression: "has(object.metadata.annotations) && object.metadata.annotations['vault.hashicorp.com/agent-inject'] == 'true'"
+      expression: "object.metadata.?annotations[?'vault.hashicorp.com/agent-inject'].orValue('') == 'true'"
   
   variables:
     - name: containers
@@ -50,8 +50,7 @@ spec:
         expression: >-
           variables.hasVaultAgent &&
           !exceptions.allowedImages.exists(image, image == variables.containers[variables.vaultAgentIndex].image) &&
-          has(object.metadata.annotations) &&
-          object.metadata.annotations['vault.hashicorp.com/agent-inject'] == 'true' ?
+          object.metadata.?annotations[?'vault.hashicorp.com/agent-inject'].orValue('') == 'true' ?
           [
             JSONPatch{
               op: "replace",

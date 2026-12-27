@@ -20,3 +20,7 @@ spec:
         file: kuttlresource.yaml
     - assert:
         file: resource-mutated.yaml
+    - create:
+        file: ../.kyverno-test/nested-domain.yaml
+    - assert:
+        file: ../.kyverno-test/nested-domain-patched.yaml

@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-hostpath
+spec:
+  automountServiceAccountToken: false
+  schedulingGates:
+  - name: kyverno.io/policy-test
+  initContainers:
+  - name: init
+    image: busybox:1.35
+    volumeMounts:
+    - name: data
+      mountPath: /data
+  containers:
+  - name: main
+    image: busybox:1.35
+  volumes:
+  - name: data
+    emptyDir: {}

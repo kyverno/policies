@@ -2,7 +2,7 @@ apiVersion: cli.kyverno.io/v1alpha1
 kind: Test
 metadata: {name: resolve-image-to-digest-exception-lookup}
 policies: [../resolve-image-to-digest.yaml]
-resources: [resource.yaml]
+resources: [resource.yaml, replica-workloads.yaml]
 exceptions: [exception.yaml]
 context: context.yaml
 results:
@@ -10,5 +10,17 @@ results:
   kind: Pod
   resources: [default/partial-exception, default/sibling, other/partial-exception, default/scope-target, other/scope-target]
   patchedResources: patched.yaml
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicaSet
+  patchedResources: replica-workloads-patched.yaml
+  policy: resolve-image-to-digest
+  resources: [replica-set]
+  result: pass
+  isMutatingPolicy: true
+- kind: ReplicationController
+  patchedResources: replica-workloads-patched.yaml
+  policy: resolve-image-to-digest
+  resources: [replication-controller]
   result: pass
   isMutatingPolicy: true

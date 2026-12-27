@@ -36,6 +36,10 @@ spec:
         file: deploy03-not-patched.yaml
     - error:
         file: deploy04-not-patched.yaml
+    - create:
+        file: unrelated-annotation.yaml
+    - assert:
+        file: unrelated-annotation.yaml
     - apply:
         file: policy-update.yaml
     # Works around a Kyverno background-controller race. The mutate-existing request for a

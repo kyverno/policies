@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nested-domain
+spec:
+  rules:
+  - host: app.old.com.example.org
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: example
+            port:
+              number: 80
+  - host: app.old.com.example.org
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: example
+            port:
+              number: 80
+  tls:
+  - hosts: [app.old.com.example.org]
+    secretName: app.old.com
+  - hosts: [two.old.com, unchanged.example.org]
+    secretName: unchanged
+  - hosts: [three.old.com.example.org]

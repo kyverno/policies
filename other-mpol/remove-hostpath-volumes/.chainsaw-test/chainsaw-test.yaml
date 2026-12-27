@@ -32,6 +32,21 @@ spec:
         file: not-pod-patched04.yaml
     - error:
         file: not-pod-patched05.yaml
+  - name: remove-init-hostpath
+    try:
+    - create:
+        file: ../.kyverno-test/init-hostpath.yaml
+    - assert:
+        file: ../.kyverno-test/init-hostpath-patched.yaml
+    - error:
+        resource:
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: init-hostpath
+          spec:
+            volumes:
+            - name: socket
   - name: step-04
     try:
     - script:

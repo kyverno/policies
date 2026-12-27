@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: preserve-image-path
+  namespace: replace-registry-ns
+spec:
+  schedulingGates:
+  - name: kyverno.io/policy-test
+  containers:
+  - name: app
+    image: my-reg.example.com/app:1
+  initContainers:
+  - name: init
+    image: team/localhost/app:1

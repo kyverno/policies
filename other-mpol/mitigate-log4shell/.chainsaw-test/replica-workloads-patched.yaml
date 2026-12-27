@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: replication-controller
+spec:
+  replicas: 0
+  selector:
+    app: replication-controller
+  template:
+    metadata:
+      labels:
+        app: replication-controller
+    spec:
+      initContainers:
+      - name: init
+        image: busybox:1.28
+        env:
+        - name: LOG4J_FORMAT_MSG_NO_LOOKUPS
+          value: "true"
+      containers:
+      - name: app
+        image: busybox:1.28
+        env:
+        - name: LOG4J_FORMAT_MSG_NO_LOOKUPS
+          value: "true"

@@ -6,6 +6,7 @@ policies:
 - ../remove-hostpath-volumes.yaml
 resources:
 - resource.yaml
+- init-hostpath.yaml
 - exception-resource.yaml
 exceptions:
 - exception.yaml
@@ -21,4 +22,10 @@ results:
   policy: remove-hostpath-volumes
   resources: [exception-pod]
   result: skip
+  isMutatingPolicy: true
+- kind: Pod
+  patchedResources: init-hostpath-patched.yaml
+  policy: remove-hostpath-volumes
+  resources: [init-hostpath]
+  result: pass
   isMutatingPolicy: true

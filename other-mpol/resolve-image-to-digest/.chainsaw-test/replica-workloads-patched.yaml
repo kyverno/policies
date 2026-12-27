@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: replication-controller
+spec:
+  replicas: 0
+  selector:
+    app: replication-controller
+  template:
+    metadata:
+      labels:
+        app: replication-controller
+    spec:
+      initContainers:
+      - name: init
+        image: ghcr.io/kyverno/test-busybox:1.28
+      containers:
+      - name: app
+        image: ghcr.io/kyverno/test-busybox:1.28@sha256:859d41e4316c182cb559f9ae3c5ffcac8602ee1179794a1707c06cd092a008d3

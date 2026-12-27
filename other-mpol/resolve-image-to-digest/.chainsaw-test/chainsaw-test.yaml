@@ -27,6 +27,12 @@ spec:
         file: podcontroller.yaml
     - assert:
         file: podcontroller-patched.yaml
+  - name: replication-controller
+    try:
+    - create:
+        file: replica-workloads.yaml
+    - assert:
+        file: replica-workloads-patched.yaml
   - name: step-03-partial-exception
     try:
     - apply:

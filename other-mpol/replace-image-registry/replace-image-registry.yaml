@@ -17,12 +17,15 @@ metadata:
       'registry.corp.com/image:tag' to be 'myregistry.corp.com/'. Any
       path in the image name will be preserved.
 spec:
+  autogen:
+    podControllers:
+      controllers: []
   matchConstraints:
     resourceRules:
       - apiGroups: [""]
         apiVersions: ["v1"]
         operations: ["CREATE", "UPDATE"]
-        resources: ["pods"]  
+        resources: ["pods"]
   mutations:
     - patchType: ApplyConfiguration
       applyConfiguration:
@@ -33,10 +36,8 @@ spec:
                 exceptions.allowedImages.exists(image, image == c.image) ? c :
                 Object.spec.containers{
                   name: c.name,
-                  image: 'myregistry.corp.com/' + 
-                    (c.image.contains('/') && c.image.split('/')[0].contains('.') ? 
-                      c.image.substring(c.image.indexOf('/') + 1) : 
-                      c.image.replace('localhost/', ''))
+                  image: 'myregistry.corp.com/' +
+                    (c.image.matches('^(localhost|([a-z0-9]+\\.)+[a-z0-9]+)/') ? c.image.split('/', 2)[1] : c.image)
                 }
               ),
               initContainers: has(object.spec.initContainers) ?
@@ -44,10 +45,8 @@ spec:
                   exceptions.allowedImages.exists(image, image == c.image) ? c :
                   Object.spec.initContainers{
                     name: c.name,
-                    image: 'myregistry.corp.com/' + 
-                      (c.image.contains('/') && c.image.split('/')[0].contains('.') ? 
-                        c.image.substring(c.image.indexOf('/') + 1) : 
-                        c.image.replace('localhost/', ''))
+                    image: 'myregistry.corp.com/' +
+                      (c.image.matches('^(localhost|([a-z0-9]+\\.)+[a-z0-9]+)/') ? c.image.split('/', 2)[1] : c.image)
                   }
                 ) : []
             }
