@@ -1,0 +1,36 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-self-provisioner-binding
+  annotations:
+    policies.kyverno.io/title: Disallow binding to self-provisioner cluster role in OpenShift in CEL expressions
+    policies.kyverno.io/category: OpenShift in CEL
+    policies.kyverno.io/severity: high
+    kyverno.io/kyverno-version: 1.17.0
+    policies.kyverno.io/minversion: 1.17.0
+    kyverno.io/kubernetes-version: "1.34-1.35"
+    policies.kyverno.io/subject: ClusterRoleBinding, RBAC
+    policies.kyverno.io/description: >-
+      This policy prevents binding to the self-provisioners role for strict control of OpenShift project creation.
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [rbac.authorization.k8s.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [clusterrolebindings]
+  validations:
+    # The self-provisioners ClusterRoleBinding may be created, but not changed.
+    - expression: >-
+        !(request.operation == 'UPDATE' && object.metadata.name == 'self-provisioners')
+      message: >-
+        Modifying the self-provisioners ClusterRoleBinding is not allowed.
+    - expression: >-
+        object.metadata.name == 'self-provisioners' || object.roleRef.name != 'self-provisioner'
+      message: >-
+        Binding to the self-provisioners cluster role is not allowed.

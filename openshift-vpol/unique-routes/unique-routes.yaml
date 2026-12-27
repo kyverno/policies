@@ -1,0 +1,42 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: unique-routes
+  annotations:
+    policies.kyverno.io/title: Require unique host names in OpenShift routes in CEL expressions
+    policies.kyverno.io/category: OpenShift in CEL
+    policies.kyverno.io/severity: high
+    kyverno.io/kyverno-version: 1.17.0
+    policies.kyverno.io/minversion: 1.17.0
+    kyverno.io/kubernetes-version: "1.34-1.35"
+    policies.kyverno.io/subject: Route
+    policies.kyverno.io/description: >-
+      An Route host is a URL at which services may be made available externally. In most cases,
+      these hosts should be unique across the cluster to ensure no routing conflicts occur.
+      This policy checks an incoming Route resource to ensure its hosts are unique to the cluster.
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [route.openshift.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [routes]
+  variables:
+    # Hosts of the other Routes in all Namespaces. The Route being validated is left out,
+    # so that it can be updated without matching its own host.
+    - name: hosts
+      expression: >-
+        dyn(resource.List('route.openshift.io/v1', 'routes', '').?items.orValue([]))
+        .filter(route, !(route.metadata.name == object.metadata.name &&
+          route.metadata.?namespace.orValue('') == object.metadata.?namespace.orValue('')))
+        .map(route, route.?spec.?host.orValue(''))
+  validations:
+    - expression: >-
+        !(object.?spec.?host.orValue('') in variables.hosts)
+      message: >-
+        The Route host name must be unique.

@@ -1,0 +1,30 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: check-routes
+  annotations:
+    policies.kyverno.io/title: Require TLS routes in OpenShift in CEL expressions
+    policies.kyverno.io/category: OpenShift in CEL
+    policies.kyverno.io/severity: high
+    kyverno.io/kyverno-version: 1.17.0
+    policies.kyverno.io/minversion: 1.17.0
+    kyverno.io/kubernetes-version: "1.34-1.35"
+    policies.kyverno.io/subject: Route
+    policies.kyverno.io/description: >-
+      HTTP traffic is not encrypted and hence insecure. This policy prevents configuration of OpenShift HTTP routes.
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [route.openshift.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [routes]
+  validations:
+    - expression: has(object.spec.tls)
+      message: >-
+        HTTP routes are not allowed. Configure TLS for secure routes.

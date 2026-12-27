@@ -1,0 +1,21 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: enforce-etcd-encryption
+policies:
+- ../enforce-etcd-encryption.yaml
+resources:
+- resources.yaml
+results:
+- isValidatingPolicy: true
+  kind: APIServer
+  policy: enforce-etcd-encryption
+  resources:
+  - cluster-no-encryption
+  result: fail
+- isValidatingPolicy: true
+  kind: APIServer
+  policy: enforce-etcd-encryption
+  resources:
+  - cluster-with-encryption
+  result: pass

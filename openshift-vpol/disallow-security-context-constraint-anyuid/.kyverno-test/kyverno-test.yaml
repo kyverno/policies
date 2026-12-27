@@ -1,0 +1,59 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-security-context-constraint-anyuid
+policies:
+- ../disallow-security-context-constraint-anyuid.yaml
+resources:
+- resources.yaml
+results:
+- isValidatingPolicy: true
+  kind: ClusterRole
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - secret-reader-anyuid-all
+  - secret-reader-anyuid-use
+  result: fail
+- isValidatingPolicy: true
+  kind: ClusterRoleBinding
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - clusterrolebinding-anyuid
+  result: fail
+- isValidatingPolicy: true
+  kind: Role
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - pod-role-anyuid-all
+  - pod-role-anyuid-use
+  result: fail
+- isValidatingPolicy: true
+  kind: RoleBinding
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - rolebinding-anyuid
+  result: fail
+- isValidatingPolicy: true
+  kind: ClusterRole
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - secret-reader
+  result: pass
+- isValidatingPolicy: true
+  kind: ClusterRoleBinding
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - clusterrolebinding-test
+  result: pass
+- isValidatingPolicy: true
+  kind: Role
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - pod-role
+  result: pass
+- isValidatingPolicy: true
+  kind: RoleBinding
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - rolebinding-test
+  result: pass

@@ -1,0 +1,41 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-security-context-constraint-anyuid
+  annotations:
+    policies.kyverno.io/title: Disallow use of the SecurityContextConstraint (SCC) anyuid in CEL expressions
+    policies.kyverno.io/category: Security in CEL
+    policies.kyverno.io/severity: high
+    kyverno.io/kyverno-version: 1.17.0
+    policies.kyverno.io/minversion: 1.17.0
+    kyverno.io/kubernetes-version: "1.34-1.35"
+    policies.kyverno.io/subject: Role,ClusterRole,RBAC
+    policies.kyverno.io/description: >-
+      Disallow the use of the SecurityContextConstraint (SCC) anyuid which allows a pod to run with the UID as declared in the image instead of a random UID
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [rbac.authorization.k8s.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [clusterroles, roles, clusterrolebindings, rolebindings]
+  validations:
+    # ClusterRoles and Roles may not grant use of the anyuid SCC.
+    - expression: >-
+        !(object.kind in ['ClusterRole', 'Role']) ||
+        !object.?rules.orValue([]).exists(rule,
+          'anyuid' in rule.?resourceNames.orValue([]) &&
+          ('use' in rule.?verbs.orValue([]) || '*' in rule.?verbs.orValue([])))
+      message: >-
+        Use of the SecurityContextConstraint (SCC) anyuid is not allowed
+    # ClusterRoleBindings and RoleBindings may not bind the anyuid SCC role.
+    - expression: >-
+        !(object.kind in ['ClusterRoleBinding', 'RoleBinding']) ||
+        object.roleRef.name != 'system:openshift:scc:anyuid'
+      message: >-
+        Use of the SecurityContextConstraint (SCC) anyuid is not allowed

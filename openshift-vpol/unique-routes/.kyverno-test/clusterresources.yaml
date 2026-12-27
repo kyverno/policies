@@ -1,0 +1,21 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: ClusterResource
+metadata:
+  name: clusterresources
+spec:
+  crds:
+  - ../.kyverno-test/crds/routes.yaml
+  resources:
+  # A Route in another Namespace that already uses the host of hello-openshift-bad.
+  - apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: hello-openshift-existing
+      namespace: other
+    spec:
+      host: hello-openshift-bad.mydomain
+      port:
+        targetPort: 8080
+      to:
+        kind: Service
+        name: hello-openshift

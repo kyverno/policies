@@ -1,0 +1,45 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: team-validate-ns-name
+  annotations:
+    policies.kyverno.io/title: Validate Team Namespace Schema in CEL expressions
+    policies.kyverno.io/category: OpenShift in CEL
+    policies.kyverno.io/severity: medium
+    kyverno.io/kyverno-version: 1.17.0
+    policies.kyverno.io/minversion: 1.17.0
+    kyverno.io/kubernetes-version: "1.34-1.35"
+    policies.kyverno.io/subject: Namespace
+    policies.kyverno.io/description: >-
+      Naming patterns are commonplace in clusters where creation activities
+      are granted to other users. In order to maintain organization, it is often
+      such that patterns should be established for organizational consistency.
+      This policy denies the creation of a Namespace if the name of the Namespace does
+      not follow a specific naming defined by the cluster admins.
+spec:
+  validationActions:
+    - Audit
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [namespaces]
+      - apiGroups: [project.openshift.io]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [projectrequests, projects]
+  variables:
+    # The caller's groups that are not system groups such as system:authenticated.
+    - name: teams
+      expression: >-
+        request.userInfo.groups.filter(g, !g.contains(':'))
+  validations:
+    - expression: >-
+        variables.teams.exists(team, object.metadata.name.startsWith(team + '-'))
+      messageExpression: >-
+        'The only names approved for your Namespaces are the ones starting by ' +
+        variables.teams.map(team, team + '-*').join(', ')
