@@ -2,7 +2,7 @@ name: team-validate-ns-name-vpol
 version: 1.0.0
 displayName: Validate Team Namespace Schema in CEL expressions
 description: >-
-  Naming patterns are commonplace in clusters where creation activities are granted to other users. In order to maintain organization, it is often such that patterns should be established for organizational consistency. This policy denies the creation of a Namespace if the name of the Namespace does not follow a specific naming defined by the cluster admins.
+  Naming patterns are commonplace in clusters where creation activities are granted to other users. In order to maintain organization, it is often such that patterns should be established for organizational consistency. This policy reports an audit violation when the name of a new Namespace does not follow a specific naming defined by the cluster admins.
 install: |-
   ```shell
   kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/openshift-vpol/team-validate-ns-name/team-validate-ns-name.yaml
@@ -12,12 +12,12 @@ keywords:
   - OpenShift
   - CEL Expressions
 readme: |
-  Naming patterns are commonplace in clusters where creation activities are granted to other users. In order to maintain organization, it is often such that patterns should be established for organizational consistency. This policy denies the creation of a Namespace if the name of the Namespace does not follow a specific naming defined by the cluster admins.
+  Naming patterns are commonplace in clusters where creation activities are granted to other users. In order to maintain organization, it is often such that patterns should be established for organizational consistency. This policy reports an audit violation when the name of a new Namespace does not follow a specific naming defined by the cluster admins.
 
   Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
 annotations:
   kyverno/category: "OpenShift in CEL"
   kyverno/kubernetesVersion: "1.34-1.35"
   kyverno/subject: "Namespace"
-digest: 5337da3564b9310adb3f2029f60bf964d3aef8994f4260f381a31b5808a9a67f
+digest: ac002c9ce7bcfe2ef1c185d2e5bfe5252d074c9443f52d6aaadd50ca0f21dd47
 createdAt: "2026-12-27T13:09:50Z"

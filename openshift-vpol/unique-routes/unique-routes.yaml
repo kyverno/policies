@@ -35,8 +35,11 @@ spec:
         .filter(route, !(route.metadata.name == object.metadata.name &&
           route.metadata.?namespace.orValue('') == object.metadata.?namespace.orValue('')))
         .map(route, route.?spec.?host.orValue(''))
+        .filter(host, host != '')
   validations:
+    # A Route without a host, for example one that sets spec.subdomain, is not compared.
     - expression: >-
-        !(object.?spec.?host.orValue('') in variables.hosts)
+        object.?spec.?host.orValue('') == '' ||
+        !(object.spec.host in variables.hosts)
       message: >-
         The Route host name must be unique.

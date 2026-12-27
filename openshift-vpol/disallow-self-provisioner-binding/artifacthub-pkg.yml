@@ -2,7 +2,7 @@ name: disallow-self-provisioner-binding-vpol
 version: 1.0.0
 displayName: Disallow binding to self-provisioner cluster role in OpenShift in CEL expressions
 description: >-
-  This policy prevents binding to the self-provisioners role for strict control of OpenShift project creation.
+  This policy prevents binding to the self-provisioner cluster role for strict control of OpenShift project creation.
 install: |-
   ```shell
   kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/openshift-vpol/disallow-self-provisioner-binding/disallow-self-provisioner-binding.yaml
@@ -12,12 +12,12 @@ keywords:
   - OpenShift
   - CEL Expressions
 readme: |
-  This policy prevents binding to the self-provisioners role for strict control of OpenShift project creation.
+  This policy prevents binding to the self-provisioner cluster role for strict control of OpenShift project creation.
 
   Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
 annotations:
   kyverno/category: "OpenShift in CEL"
   kyverno/kubernetesVersion: "1.34-1.35"
   kyverno/subject: "ClusterRoleBinding, RBAC"
-digest: bf96bd361143067b918acf56bece71b9350bc677113f0fd815f91172e64a167c
+digest: 349a8b3d1689a84bdf8249814730de758b12af78a9ac0750147a28ffed432369
 createdAt: "2026-12-27T13:09:50Z"

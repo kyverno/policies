@@ -1,0 +1,65 @@
+# Grants use of every SCC, including anyuid, because resourceNames is omitted.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: scc-use-all-names
+rules:
+- apiGroups: [security.openshift.io]
+  resources: [securitycontextconstraints]
+  verbs: [use]
+---
+# Same as above, with an empty resourceNames list.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: scc-use-empty-names
+rules:
+- apiGroups: [security.openshift.io]
+  resources: [securitycontextconstraints]
+  resourceNames: []
+  verbs: [use]
+---
+# Grants use of another SCC only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: scc-use-restricted-v2
+rules:
+- apiGroups: [security.openshift.io]
+  resources: [securitycontextconstraints]
+  resourceNames: [restricted-v2]
+  verbs: [use]
+---
+# Names anyuid, but for Secrets rather than SCCs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-named-anyuid
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: [secrets]
+  resourceNames: [anyuid]
+  verbs: ["*"]
+---
+# A namespaced Role that happens to share the SCC ClusterRole's name.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rolebinding-namespaced-role
+  namespace: development
+subjects:
+- kind: User
+  name: dave
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: system:openshift:scc:anyuid
+  apiGroup: rbac.authorization.k8s.io
+---
+# An empty ClusterRole with an explicit null rules list.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: null-rules
+rules: null

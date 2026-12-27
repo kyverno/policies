@@ -21,3 +21,13 @@ spec:
   to:
     kind: Service
     name: hello-openshift
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: hello-openshift-subdomain
+spec:
+  subdomain: hello-openshift
+  to:
+    kind: Service
+    name: hello-openshift

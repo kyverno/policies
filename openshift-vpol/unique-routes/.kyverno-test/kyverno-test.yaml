@@ -28,3 +28,9 @@ results:
   resources:
   - hello-openshift-good
   result: pass
+- isValidatingPolicy: true
+  kind: Route
+  policy: unique-routes
+  resources:
+  - hello-openshift-subdomain
+  result: pass

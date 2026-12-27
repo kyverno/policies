@@ -11,6 +11,36 @@ kind: APIServer
 metadata:
   annotations:
     release.openshift.io/create-only: "true"
-  name: cluster-with-encryption
+  name: cluster-empty-encryption
 spec:
   encryption: {}
+---
+apiVersion: config.openshift.io/v1
+kind: APIServer
+metadata:
+  annotations:
+    release.openshift.io/create-only: "true"
+  name: cluster-identity-encryption
+spec:
+  encryption:
+    type: identity
+---
+apiVersion: config.openshift.io/v1
+kind: APIServer
+metadata:
+  annotations:
+    release.openshift.io/create-only: "true"
+  name: cluster-with-encryption
+spec:
+  encryption:
+    type: aescbc
+---
+apiVersion: config.openshift.io/v1
+kind: APIServer
+metadata:
+  annotations:
+    release.openshift.io/create-only: "true"
+  name: cluster-with-aesgcm-encryption
+spec:
+  encryption:
+    type: aesgcm

@@ -6,7 +6,15 @@ policies:
 - ../disallow-security-context-constraint-anyuid.yaml
 resources:
 - resources.yaml
+- edge-resources.yaml
 results:
+- isValidatingPolicy: true
+  kind: ClusterRole
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - scc-use-all-names
+  - scc-use-empty-names
+  result: fail
 - isValidatingPolicy: true
   kind: ClusterRole
   policy: disallow-security-context-constraint-anyuid
@@ -37,6 +45,18 @@ results:
   kind: ClusterRole
   policy: disallow-security-context-constraint-anyuid
   resources:
+  - null-rules
+  result: pass
+- isValidatingPolicy: true
+  kind: ClusterRole
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - scc-use-restricted-v2
+  result: pass
+- isValidatingPolicy: true
+  kind: ClusterRole
+  policy: disallow-security-context-constraint-anyuid
+  resources:
   - secret-reader
   result: pass
 - isValidatingPolicy: true
@@ -50,6 +70,18 @@ results:
   policy: disallow-security-context-constraint-anyuid
   resources:
   - pod-role
+  result: pass
+- isValidatingPolicy: true
+  kind: Role
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - secret-named-anyuid
+  result: pass
+- isValidatingPolicy: true
+  kind: RoleBinding
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - rolebinding-namespaced-role
   result: pass
 - isValidatingPolicy: true
   kind: RoleBinding

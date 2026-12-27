@@ -24,18 +24,31 @@ spec:
         apiVersions: [v1]
         operations: [CREATE, UPDATE]
         resources: [clusterroles, roles, clusterrolebindings, rolebindings]
+  variables:
+    # Rules of a ClusterRole or Role. An empty role can send rules: null, which orValue keeps.
+    - name: rules
+      expression: >-
+        object.?rules.orValue(null) == null ? dyn([]) : object.rules
   validations:
-    # ClusterRoles and Roles may not grant use of the anyuid SCC.
+    # ClusterRoles and Roles may not grant use of the anyuid SCC. A rule grants it when it
+    # covers SCCs and lists anyuid in resourceNames. A rule that names the SCC API group and
+    # resource explicitly, with no resourceNames, covers every SCC, so it grants anyuid too.
+    # Wildcard-only rules, such as cluster-admin's, are left alone unless they name anyuid.
     - expression: >-
         !(object.kind in ['ClusterRole', 'Role']) ||
-        !object.?rules.orValue([]).exists(rule,
-          'anyuid' in rule.?resourceNames.orValue([]) &&
-          ('use' in rule.?verbs.orValue([]) || '*' in rule.?verbs.orValue([])))
+        !variables.rules.exists(rule,
+          ('security.openshift.io' in rule.?apiGroups.orValue([]) || '*' in rule.?apiGroups.orValue([])) &&
+          ('securitycontextconstraints' in rule.?resources.orValue([]) || '*' in rule.?resources.orValue([])) &&
+          ('use' in rule.?verbs.orValue([]) || '*' in rule.?verbs.orValue([])) &&
+          ('anyuid' in rule.?resourceNames.orValue([]) ||
+            (size(rule.?resourceNames.orValue([])) == 0 &&
+              'security.openshift.io' in rule.?apiGroups.orValue([]) &&
+              'securitycontextconstraints' in rule.?resources.orValue([]))))
       message: >-
         Use of the SecurityContextConstraint (SCC) anyuid is not allowed
-    # ClusterRoleBindings and RoleBindings may not bind the anyuid SCC role.
+    # ClusterRoleBindings and RoleBindings may not bind the anyuid SCC ClusterRole.
     - expression: >-
         !(object.kind in ['ClusterRoleBinding', 'RoleBinding']) ||
-        object.roleRef.name != 'system:openshift:scc:anyuid'
+        !(object.roleRef.kind == 'ClusterRole' && object.roleRef.name == 'system:openshift:scc:anyuid')
       message: >-
         Use of the SecurityContextConstraint (SCC) anyuid is not allowed

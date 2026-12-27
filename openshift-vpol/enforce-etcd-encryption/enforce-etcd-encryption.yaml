@@ -25,6 +25,8 @@ spec:
         operations: [CREATE, UPDATE]
         resources: [apiservers]
   validations:
-    - expression: has(object.spec.encryption)
+    # An empty type and the identity type both leave etcd unencrypted.
+    - expression: >-
+        !(object.?spec.?encryption.?type.orValue('') in ['', 'identity'])
       message: >-
         Encryption should be enabled for etcd

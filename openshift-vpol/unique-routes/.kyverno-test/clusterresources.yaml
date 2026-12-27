@@ -19,3 +19,14 @@ spec:
       to:
         kind: Service
         name: hello-openshift
+  # A Route without a host, which must not make other hostless Routes fail.
+  - apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: hello-openshift-other-subdomain
+      namespace: other
+    spec:
+      subdomain: hello-openshift-other
+      to:
+        kind: Service
+        name: hello-openshift
