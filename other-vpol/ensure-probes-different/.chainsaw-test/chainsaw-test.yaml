@@ -36,6 +36,11 @@ spec:
         - check:
             (contains($error, 'Liveness and readiness probes cannot be the same')): true
         file: podcontrollers-bad.yaml
+    - apply:
+        expect:
+        - check:
+            (contains($error, 'Liveness and readiness probes cannot be the same')): true
+        file: deployment-no-probes.yaml
   - name: step-99
     try:
     - script:

@@ -65,3 +65,51 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 10
 
+---
+# "Neither probe is set, so the probes are considered equal."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mydeploy-no-probes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: goproxy
+  template:
+    metadata:
+      labels:
+        app: goproxy
+    spec:
+      containers:
+      - name: goproxy
+        image: registry.k8s.io/goproxy:0.1
+        ports:
+        - containerPort: 8080
+
+---
+# "Only one probe is set, so the probes are different."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mydeploy-one-probe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: goproxy
+  template:
+    metadata:
+      labels:
+        app: goproxy
+    spec:
+      containers:
+      - name: goproxy
+        image: registry.k8s.io/goproxy:0.1
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
