@@ -12,5 +12,7 @@ spec:
     expression: request.namespace == 'block-updates-deletes-ns'
   - name: target-name
     expression: request.name == 'svc02' && request.operation == 'UPDATE'
+  - name: target-user
+    expression: request.userInfo.username == 'blocksvcuser'
   allowedValues:
   - protected-service:true

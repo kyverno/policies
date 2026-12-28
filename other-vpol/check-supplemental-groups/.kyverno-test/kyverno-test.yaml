@@ -1,0 +1,48 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: check-supplemental-groups
+policies:
+- ../check-supplemental-groups.yaml
+resources:
+- resource.yaml
+results:
+- isValidatingPolicy: true
+  kind: Pod
+  policy: check-supplemental-groups
+  resources:
+  - badpod01
+  - badpod02
+  result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: check-supplemental-groups
+  resources:
+  - goodpod01
+  - goodpod02
+  - goodpod03
+  result: pass
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: check-supplemental-groups
+  resources:
+  - baddeployment01
+  result: fail
+- isValidatingPolicy: true
+  kind: Deployment
+  policy: check-supplemental-groups
+  resources:
+  - gooddeployment01
+  result: pass
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: check-supplemental-groups
+  resources:
+  - badcronjob01
+  result: fail
+- isValidatingPolicy: true
+  kind: CronJob
+  policy: check-supplemental-groups
+  resources:
+  - goodcronjob01
+  result: pass

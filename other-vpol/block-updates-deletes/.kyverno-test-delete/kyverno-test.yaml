@@ -1,0 +1,24 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: block-updates-deletes-delete
+context: ../.kyverno-test/context.yaml
+userinfo: userinfo.yaml
+variables: values.yaml
+policies:
+- ../block-updates-deletes.yaml
+resources:
+- ../.kyverno-test/resource.yaml
+results:
+- isValidatingPolicy: true
+  kind: Service
+  policy: block-updates-deletes
+  resources:
+  - svc02
+  result: fail
+- isValidatingPolicy: true
+  kind: Service
+  policy: block-updates-deletes
+  resources:
+  - svc01
+  result: pass
