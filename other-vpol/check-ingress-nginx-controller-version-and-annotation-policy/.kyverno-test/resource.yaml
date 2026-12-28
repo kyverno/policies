@@ -63,3 +63,60 @@ spec:
   containers:
   - name: controller
     image: registry.k8s.io/ingress-nginx/controller:v1.11.2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod-v1-11-1
+spec:
+  containers:
+  - name: controller
+    image: registry.k8s.io/ingress-nginx/controller:v1.11.1
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod-v1-11-1-digest
+spec:
+  containers:
+  - name: controller
+    image: registry.k8s.io/ingress-nginx/controller:v1.11.1@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod-v1-10
+spec:
+  containers:
+  - name: controller
+    image: registry.k8s.io/ingress-nginx/controller:v1.10.4
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod-v1-11-10
+spec:
+  containers:
+  - name: controller
+    image: registry.k8s.io/ingress-nginx/controller:v1.11.10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod-v1-11-2-digest
+spec:
+  containers:
+  - name: controller
+    image: registry.k8s.io/ingress-nginx/controller:v1.11.2@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod-init-controller
+spec:
+  initContainers:
+  - name: controller
+    image: registry.k8s.io/ingress-nginx/controller:v1.11.0
+  containers:
+  - name: app
+    image: ghcr.io/kyverno/test-busybox:1.35

@@ -23,10 +23,8 @@ spec:
     expression: "object.kind == 'Ingress'"
   - name: isPod
     expression: "object.kind == 'Pod'"
-  - name: allContainers
-    expression: "variables.isPod ? object.spec.containers + object.spec.?initContainers.orValue([]) + object.spec.?ephemeralContainers.orValue([]) : []"
   - name: controllerContainers
-    expression: "variables.allContainers.filter(c, c.name == 'controller')"
+    expression: "variables.isPod ? object.spec.containers.filter(c, c.name == 'controller') : []"
   - name: authTlsAnnotation
     expression: "object.metadata.?annotations[?'nginx.ingress.kubernetes.io/auth-tls-verify-client'].orValue('')"
   - name: validAuthTlsValues
@@ -64,8 +62,8 @@ spec:
       !variables.isPod || variables.controllerContainers.all(c,
         (has(exceptions.allowedImages) && c.image in exceptions.allowedImages) ||
         (c.image.startsWith('registry.k8s.io/ingress-nginx/controller:v1.11.') &&
-        !c.image.startsWith('registry.k8s.io/ingress-nginx/controller:v1.11.0') &&
-        !c.image.startsWith('registry.k8s.io/ingress-nginx/controller:v1.11.1') &&
+        c.image.split('@')[0] != 'registry.k8s.io/ingress-nginx/controller:v1.11.0' &&
+        c.image.split('@')[0] != 'registry.k8s.io/ingress-nginx/controller:v1.11.1' &&
         !c.image.startsWith('registry.k8s.io/ingress-nginx/controller:v1.10.') &&
         !c.image.startsWith('registry.k8s.io/ingress-nginx/controller:v1.9.') &&
         !c.image.startsWith('registry.k8s.io/ingress-nginx/controller:v1.8.') &&

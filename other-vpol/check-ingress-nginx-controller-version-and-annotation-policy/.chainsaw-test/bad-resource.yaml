@@ -34,3 +34,14 @@ spec:
   containers:
   - name: controller
     image: registry.k8s.io/ingress-nginx/controller:v1.11.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ingress-nginx-controller-v1-11-1
+spec:
+  nodeSelector:
+    kyverno.io/chainsaw-never-schedule: "true"
+  containers:
+  - name: controller
+    image: registry.k8s.io/ingress-nginx/controller:v1.11.1

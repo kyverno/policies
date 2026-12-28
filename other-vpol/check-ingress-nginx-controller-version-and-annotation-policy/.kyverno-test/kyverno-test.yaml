@@ -23,11 +23,17 @@ results:
   policy: check-ingress-nginx-controller-version-and-annotation-policy
   resources:
   - bad-pod
+  - bad-pod-v1-11-1
+  - bad-pod-v1-11-1-digest
+  - bad-pod-v1-10
   kind: Pod
   result: fail
 - isValidatingPolicy: true
   policy: check-ingress-nginx-controller-version-and-annotation-policy
   resources:
   - good-pod
+  - good-pod-v1-11-10
+  - good-pod-v1-11-2-digest
+  - good-pod-init-controller
   kind: Pod
   result: pass
