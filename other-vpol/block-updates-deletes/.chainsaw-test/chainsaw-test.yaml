@@ -98,6 +98,20 @@ spec:
           set -eu
           export KUBECONFIG=./temp
           kubectl apply -n block-updates-deletes-ns -f svc-bad-update.yaml
+    # A group whose name only contains `cluster-admin` is not exempt.
+    - script:
+        content: |
+          set -eu
+          export KUBECONFIG=./temp
+          if out=$(kubectl annotate svc svc02 -n block-updates-deletes-ns --as=groupuser --as-group=x-cluster-admin --as-group=system:authenticated test=true 2>&1); then exit 1; fi
+          echo "$out" | grep "This resource is protected and changes are not allowed"
+    # Adding the label to an unprotected Service is blocked too.
+    - script:
+        content: |
+          set -eu
+          export KUBECONFIG=./temp
+          if out=$(kubectl label svc svc01 --context=blocksvcuser-context -n block-updates-deletes-ns protected=true 2>&1); then exit 1; fi
+          echo "$out" | grep "This resource is protected and changes are not allowed"
     - script:
         content: |
           set -eu

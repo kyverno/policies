@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc01
+  namespace: default
+  labels:
+    app: busybox
+spec:
+  selector:
+    run: busybox
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc02
+  namespace: default
+  labels:
+    app: busybox
+    protected: "true"
+spec:
+  selector:
+    run: busybox
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80

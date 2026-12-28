@@ -20,9 +20,18 @@ spec:
   validationActions: ["Deny"]
   variables:
   - name: isProtectedService
-    expression: "oldObject.metadata.?labels.?protected.orValue('') == 'true'"
+    expression: >-
+      oldObject.metadata.?labels.?protected.orValue('') == 'true' ||
+      (request.operation == 'UPDATE' && object.metadata.?labels.?protected.orValue('') == 'true')
   - name: hasClusterAdminRole
-    expression: "request.userInfo.groups.exists(group, group == 'system:masters') || request.userInfo.groups.exists(group, group.contains('cluster-admin'))"
+    expression: >-
+      dyn(resource.List('rbac.authorization.k8s.io/v1', 'clusterrolebindings', '').items).exists(crb,
+        crb.roleRef.kind == 'ClusterRole' && crb.roleRef.name == 'cluster-admin' &&
+        crb.?subjects.orValue([]).exists(s,
+          (s.kind == 'User' && s.name == request.userInfo.username) ||
+          (s.kind == 'Group' && s.name in request.userInfo.groups) ||
+          (s.kind == 'ServiceAccount' &&
+          request.userInfo.username == 'system:serviceaccount:' + s.?namespace.orValue('') + ':' + s.name)))
   matchConstraints:
     resourceRules:
     - resources: ["services"]
