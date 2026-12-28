@@ -1,0 +1,36 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-ingress-nginx-custom-snippets
+policies:
+- ../disallow-ingress-nginx-custom-snippets.yaml
+resources:
+- resources.yaml
+results:
+- isValidatingPolicy: true
+  kind: ConfigMap
+  policy: disallow-ingress-nginx-custom-snippets
+  resources:
+  - config-map-true
+  result: fail
+- isValidatingPolicy: true
+  kind: ConfigMap
+  policy: disallow-ingress-nginx-custom-snippets
+  resources:
+  - config-map-false
+  - config-map-other
+  - config-map-empty
+  - config-map-snippet-annotation
+  result: pass
+- isValidatingPolicy: true
+  kind: Ingress
+  policy: disallow-ingress-nginx-custom-snippets
+  resources:
+  - cafe-ingress-with-snippets
+  result: fail
+- isValidatingPolicy: true
+  kind: Ingress
+  policy: disallow-ingress-nginx-custom-snippets
+  resources:
+  - cafe-ingress
+  result: pass

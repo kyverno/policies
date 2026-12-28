@@ -1,0 +1,24 @@
+name: disallow-ingress-nginx-custom-snippets-vpol
+version: 1.0.0
+displayName: Disallow Custom Snippets in ValidatingPolicy
+description: >-
+  Users that can create or update ingress objects can use the custom snippets feature to obtain all secrets in the cluster (CVE-2021-25742). This policy disables allow-snippet-annotations in the ingress-nginx configuration and blocks *-snippet annotations on an Ingress. See: https://github.com/kubernetes/ingress-nginx/issues/7837
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/other-vpol/disallow-ingress-nginx-custom-snippets/disallow-ingress-nginx-custom-snippets.yaml
+  ```
+keywords:
+  - kyverno
+  - Security
+  - NGINX Ingress
+  - ValidatingPolicy
+readme: |
+  Users that can create or update ingress objects can use the custom snippets feature to obtain all secrets in the cluster (CVE-2021-25742). This policy disables allow-snippet-annotations in the ingress-nginx configuration and blocks *-snippet annotations on an Ingress. See: https://github.com/kubernetes/ingress-nginx/issues/7837
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "Security, NGINX Ingress"
+  kyverno/kubernetesVersion: "1.30"
+  kyverno/subject: "ConfigMap, Ingress"
+digest: 8445d4f8b4fc62b205087aae9a9eb2fe62d587b7d4326dd6fa129911886a65e4
+createdAt: "2026-12-28T00:00:00Z"
