@@ -63,3 +63,44 @@ kind: ClusterRole
 metadata:
   name: null-rules
 rules: null
+---
+# Grants use of every SCC through a wildcard resource.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: scc-group-wildcard-resource
+rules:
+- apiGroups: [security.openshift.io]
+  resources: ["*"]
+  verbs: [use]
+---
+# Grants use of every SCC through a wildcard API group.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: scc-wildcard-group-resource
+rules:
+- apiGroups: ["*"]
+  resources: [securitycontextconstraints]
+  verbs: [use]
+---
+# A full wildcard rule, as in the built-in cluster-admin ClusterRole.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-admin-like
+rules:
+- apiGroups: ["*"]
+  resources: ["*"]
+  verbs: ["*"]
+---
+# A full wildcard rule that names anyuid.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: wildcard-named-anyuid
+rules:
+- apiGroups: ["*"]
+  resources: ["*"]
+  resourceNames: [anyuid]
+  verbs: [use]

@@ -23,6 +23,14 @@ results:
   - secret-reader-anyuid-use
   result: fail
 - isValidatingPolicy: true
+  kind: ClusterRole
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - scc-group-wildcard-resource
+  - scc-wildcard-group-resource
+  - wildcard-named-anyuid
+  result: fail
+- isValidatingPolicy: true
   kind: ClusterRoleBinding
   policy: disallow-security-context-constraint-anyuid
   resources:
@@ -41,6 +49,12 @@ results:
   resources:
   - rolebinding-anyuid
   result: fail
+- isValidatingPolicy: true
+  kind: ClusterRole
+  policy: disallow-security-context-constraint-anyuid
+  resources:
+  - cluster-admin-like
+  result: pass
 - isValidatingPolicy: true
   kind: ClusterRole
   policy: disallow-security-context-constraint-anyuid
