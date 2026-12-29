@@ -1,0 +1,57 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-security-context-constraint-anyuid
+  annotations:
+    policies.kyverno.io/title: Disallow use of the SecurityContextConstraint (SCC) anyuid in CEL expressions
+    policies.kyverno.io/category: Security in CEL
+    policies.kyverno.io/severity: high
+    kyverno.io/kyverno-version: 1.17.0
+    policies.kyverno.io/minversion: 1.17.0
+    kyverno.io/kubernetes-version: "1.34-1.35"
+    policies.kyverno.io/subject: Role,ClusterRole,RBAC
+    policies.kyverno.io/description: >-
+      Disallow the use of the SecurityContextConstraint (SCC) anyuid which allows a pod to run with the UID as declared in the image instead of a random UID.
+      A rule that grants use of all SCCs, by naming the SCC API group or resource without listing
+      resourceNames, is also rejected. Rules that use wildcards for both the API group and the
+      resource, such as the built-in cluster-admin ClusterRole, are allowed unless they name anyuid.
+spec:
+  validationActions:
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [rbac.authorization.k8s.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [clusterroles, roles, clusterrolebindings, rolebindings]
+  variables:
+    # Rules of a ClusterRole or Role. An empty role can send rules: null, which orValue keeps.
+    - name: rules
+      expression: >-
+        object.?rules.orValue(null) == null ? dyn([]) : object.rules
+  validations:
+    # ClusterRoles and Roles may not grant use of the anyuid SCC. A rule grants it when it
+    # covers SCCs and lists anyuid in resourceNames. A rule that names the SCC API group or
+    # resource, with no resourceNames, covers every SCC, so it grants anyuid too. Rules with
+    # wildcards for both, such as cluster-admin's, are left alone unless they name anyuid.
+    - expression: >-
+        !(object.kind in ['ClusterRole', 'Role']) ||
+        !variables.rules.exists(rule,
+          ('security.openshift.io' in rule.?apiGroups.orValue([]) || '*' in rule.?apiGroups.orValue([])) &&
+          ('securitycontextconstraints' in rule.?resources.orValue([]) || '*' in rule.?resources.orValue([])) &&
+          ('use' in rule.?verbs.orValue([]) || '*' in rule.?verbs.orValue([])) &&
+          ('anyuid' in rule.?resourceNames.orValue([]) ||
+            (size(rule.?resourceNames.orValue([])) == 0 &&
+              ('security.openshift.io' in rule.?apiGroups.orValue([]) ||
+                'securitycontextconstraints' in rule.?resources.orValue([])))))
+      message: >-
+        Use of the SecurityContextConstraint (SCC) anyuid is not allowed
+    # ClusterRoleBindings and RoleBindings may not bind the anyuid SCC ClusterRole.
+    - expression: >-
+        !(object.kind in ['ClusterRoleBinding', 'RoleBinding']) ||
+        !(object.roleRef.kind == 'ClusterRole' && object.roleRef.name == 'system:openshift:scc:anyuid')
+      message: >-
+        Use of the SecurityContextConstraint (SCC) anyuid is not allowed

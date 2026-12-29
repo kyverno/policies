@@ -1,0 +1,36 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: unique-routes
+clusterResources:
+- clusterresources.yaml
+policies:
+- ../unique-routes.yaml
+resources:
+- resources.yaml
+results:
+- isValidatingPolicy: true
+  kind: Route
+  policy: unique-routes
+  resources:
+  - hello-openshift-bad
+  result: fail
+- isValidatingPolicy: true
+  kind: Route
+  policy: unique-routes
+  resources:
+  - hello-openshift-good
+  result: pass
+- isValidatingPolicy: true
+  kind: Route
+  policy: unique-routes
+  operation: UPDATE
+  resources:
+  - hello-openshift-good
+  result: pass
+- isValidatingPolicy: true
+  kind: Route
+  policy: unique-routes
+  resources:
+  - hello-openshift-subdomain
+  result: pass

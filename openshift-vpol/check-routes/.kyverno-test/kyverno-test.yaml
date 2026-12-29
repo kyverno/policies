@@ -1,0 +1,24 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: check-routes
+policies:
+- ../check-routes.yaml
+resources:
+- ../.chainsaw-test/route-bad.yaml
+- ../.chainsaw-test/route-good.yaml
+results:
+- isValidatingPolicy: true
+  kind: Route
+  policy: check-routes
+  resources:
+  - hello-openshift-http
+  result: fail
+- isValidatingPolicy: true
+  kind: Route
+  policy: check-routes
+  resources:
+  - frontend
+  - frontend-edge
+  - route-passthrough-secured
+  result: pass

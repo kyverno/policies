@@ -1,0 +1,23 @@
+name: enforce-etcd-encryption-vpol
+version: 1.0.0
+displayName: Enforce etcd encryption in OpenShift in CEL expressions
+description: >-
+  Encryption at rest is a security best practice. This policy ensures encryption is enabled for etcd in OpenShift clusters.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/openshift-vpol/enforce-etcd-encryption/enforce-etcd-encryption.yaml
+  ```
+keywords:
+  - kyverno
+  - OpenShift
+  - CEL Expressions
+readme: |
+  Encryption at rest is a security best practice. This policy ensures encryption is enabled for etcd in OpenShift clusters.
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "OpenShift in CEL"
+  kyverno/kubernetesVersion: "1.34-1.35"
+  kyverno/subject: "APIServer"
+digest: 3a547a143a9369c29fa37c7fbeecec9abceebe35e91d25ecfd08b2a143c7573c
+createdAt: "2026-12-27T13:09:50Z"

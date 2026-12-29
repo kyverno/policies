@@ -1,0 +1,33 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-deprecated-apis
+policies:
+- ../disallow-deprecated-apis.yaml
+resources:
+- resources.yaml
+results:
+- isValidatingPolicy: true
+  kind: ClusterRole
+  policy: disallow-deprecated-apis
+  resources:
+  - openshift-cluster-role-deprecated
+  result: fail
+- isValidatingPolicy: true
+  kind: ClusterRoleBinding
+  policy: disallow-deprecated-apis
+  resources:
+  - openshift-cluster-role-binding-deprecated
+  result: fail
+- isValidatingPolicy: true
+  kind: Role
+  policy: disallow-deprecated-apis
+  resources:
+  - openshift-role-deprecated
+  result: fail
+- isValidatingPolicy: true
+  kind: RoleBinding
+  policy: disallow-deprecated-apis
+  resources:
+  - openshift-role-binding-deprecated
+  result: fail
