@@ -13,9 +13,9 @@ metadata:
       Container daemon socket bind mounts allows access to the container engine on the
       node. This access can be used for privilege escalation and to manage containers
       outside of Kubernetes, and hence should not be allowed. This policy validates that
-      the sockets used for CRI engines Docker, Containerd, and CRI-O are not used. In addition
-      to or replacement of this policy, preventing users from mounting the parent directories
-      (/var/run and /var) may be necessary to completely prevent socket bind mounts.
+      the sockets used for CRI engines Docker, Containerd, and CRI-O are not used, under either
+      /var/run or /run, because /var/run is normally a symlink to /run. It also blocks mounting
+      any parent directory of these sockets, such as /, /var, /run, and /run/containerd.
 spec:
   validationActions: [Audit]
   evaluation:
@@ -39,9 +39,13 @@ spec:
           - name: hostPaths
             expression: "variables.volumesWithHostPath.map(volume, '/' + volume.hostPath.path.split('/').filter(s, s != '' && s != '.').join('/'))"
           - name: forbiddenSockets
-            expression: "['/var/run/docker.sock', '/var/run/containerd/containerd.sock', '/var/run/crio/crio.sock', '/var/run/cri-dockerd.sock']"
+            expression: >-
+              ['/var/run/docker.sock', '/var/run/containerd/containerd.sock', '/var/run/crio/crio.sock', '/var/run/cri-dockerd.sock',
+              '/run/docker.sock', '/run/containerd/containerd.sock', '/run/crio/crio.sock', '/run/cri-dockerd.sock']
   validations:
+          # Mounting a parent directory of a socket exposes the socket too.
           - expression: >-
               variables.hasVolumes || variables.hostPaths.all(path,
-              path in exceptions.allowedValues || !(path in variables.forbiddenSockets))
-            message: "Container runtime Unix socket mounts are not allowed."
+              path in exceptions.allowedValues || !variables.forbiddenSockets.exists(socket,
+              path == '/' || path == socket || socket.startsWith(path + '/')))
+            message: "Mounting a container runtime Unix socket, or a directory that contains one, is not allowed."

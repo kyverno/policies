@@ -15,6 +15,17 @@ results:
   resources:
   - pod-with-docker-sock-mount
   - docker-sock-alias
+  - run-docker-sock
+  - run-containerd-sock
+  - run-crio-sock
+  - run-cri-dockerd-sock
+  - parent-root
+  - parent-var
+  - parent-var-run
+  - parent-run
+  - parent-run-alias
+  - parent-containerd
+  - parent-crio
   result: fail
 - kind: Pod
   isValidatingPolicy: true
@@ -22,12 +33,14 @@ results:
   resources:
   - exception-docker-sock
   - exception-docker-sock-alias
+  - exception-var-run
   result: pass
 - kind: Pod
   isValidatingPolicy: true
   policy: disallow-container-sock-mounts
   resources:
   - exception-docker-sock-mixed
+  - exception-var-run-mixed
   result: fail
 - kind: Pod
   isValidatingPolicy: true
@@ -35,4 +48,5 @@ results:
   resources:
   - goodpod01
   - docker-sock-lookalike
+  - unrelated-host-paths
   result: pass

@@ -107,3 +107,214 @@ spec:
   - name: dot
     hostPath:
       path: /var/run/./docker.sock
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: run-docker-sock
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /run/docker.sock
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: run-containerd-sock
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /run/containerd/containerd.sock
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: run-crio-sock
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /run/crio/crio.sock
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: run-cri-dockerd-sock
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /run/cri-dockerd.sock
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: parent-root
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: parent-var
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /var
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: parent-var-run
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /var/run
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: parent-run
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /run
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: parent-run-alias
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /run/.
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: parent-containerd
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /run/containerd
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: parent-crio
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /var/run/crio/
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exception-var-run
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /var/run/
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exception-var-run-mixed
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /var/run
+  - name: vol1
+    hostPath:
+      path: /run
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: unrelated-host-paths
+  namespace: test
+spec:
+  containers:
+  - name: myshell
+    image: "ubuntu:18.04"
+  volumes:
+  - name: vol0
+    hostPath:
+      path: /var/log
+  - name: vol1
+    hostPath:
+      path: /var/runner
+  - name: vol2
+    hostPath:
+      path: /run/containerd-data
+  - name: vol3
+    hostPath:
+      path: /var/run/secrets
+  - name: vol4
+    hostPath:
+      path: /var/lib/docker
