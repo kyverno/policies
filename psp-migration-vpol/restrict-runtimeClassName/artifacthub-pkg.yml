@@ -1,0 +1,23 @@
+name: restrict-runtimeclass-vpol
+version: 1.0.0
+displayName: Restrict runtimeClass in CEL expressions
+description: >-
+  The runtimeClass field of a Pod spec defines which container engine runtime should be used. In the previous Pod Security Policy controller, defining restrictions on which classes were allowed was permitted. Limiting runtime classes to only those which have been defined can prevent unintended running states or Pods which may not come online. This policy restricts the runtimeClass field to the values `prodclass` or `expclass`.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/psp-migration-vpol/restrict-runtimeClassName/restrict-runtimeClassName.yaml
+  ```
+keywords:
+  - kyverno
+  - PSP Migration
+  - CEL Expressions
+readme: |
+  The runtimeClass field of a Pod spec defines which container engine runtime should be used. In the previous Pod Security Policy controller, defining restrictions on which classes were allowed was permitted. Limiting runtime classes to only those which have been defined can prevent unintended running states or Pods which may not come online. This policy restricts the runtimeClass field to the values `prodclass` or `expclass`.
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "PSP Migration in CEL"
+  kyverno/kubernetesVersion: "1.34-1.35"
+  kyverno/subject: "Pod"
+digest: 062a103bd3530c3b6291d1a06881d6b0bc3700d56d66d00422abb202c4bc32ef
+createdAt: "2026-12-11T08:29:38Z"

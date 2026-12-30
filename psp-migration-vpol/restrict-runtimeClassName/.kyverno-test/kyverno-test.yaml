@@ -1,0 +1,24 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-runtimeclass
+policies:
+- ../restrict-runtimeClassName.yaml
+resources:
+- ../.chainsaw-test/bad-pods.yaml
+- ../.chainsaw-test/good-pods.yaml
+results:
+- isValidatingPolicy: true
+  policy: restrict-runtimeclass
+  kind: Pod
+  resources:
+  - badpod01
+  result: fail
+- isValidatingPolicy: true
+  policy: restrict-runtimeclass
+  kind: Pod
+  resources:
+  - goodpod01
+  - goodpod02
+  - goodpod03
+  result: pass
