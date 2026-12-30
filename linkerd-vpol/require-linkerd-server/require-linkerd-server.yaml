@@ -45,7 +45,7 @@ spec:
         .exists(c, size(c.?ports.orValue([])) > 0)
     - name: servers
       expression: >-
-        resource.List('policy.linkerd.io/v1beta1', 'servers', object.metadata.namespace).?items.orValue([])
+        dyn(resource.List('policy.linkerd.io/v1beta1', 'servers', object.metadata.namespace).?items.orValue([]))
     # A Server matches when every entry of its podSelector.matchLabels is in the labels.
     - name: hasServer
       expression: >-

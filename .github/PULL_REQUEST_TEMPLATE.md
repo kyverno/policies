@@ -1,8 +1,15 @@
 ## Related Issue(s)
 
 <!--
-Please link the GitHub issue this pull request resolves by using the appropriate [closing keywords](https://docs.github.com/en/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue).
+Required. Link the GitHub issue that this pull request resolves, in the format `Closes #1234`.
+`Fixes` and `Resolves` also work. The `PR linked issue` check fails until you do.
+
+The linked issue must be open and out of triage, which means it has no `triage` or `triage:*` label. A PR that
+links an issue still in triage is closed automatically. Ask a maintainer, on the issue or in the
+[Kyverno Slack channel](https://kubernetes.slack.com/archives/CLGR9BJU9), to triage the issue before you open a PR.
 -->
+
+Closes #
 
 ## Description
 

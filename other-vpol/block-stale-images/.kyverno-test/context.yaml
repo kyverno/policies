@@ -10,3 +10,54 @@ spec:
   - image: docker.io/redis:latest
     config:
       created: "2099-05-01T03:15:12-07:00"
+  # a multi-platform image exposes its index entries under platforms, and no config
+  - image: registry.example.com/multi:stale
+    platforms:
+    - reference: registry.example.com/multi@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      mediaType: application/vnd.oci.image.manifest.v1+json
+      size: 1024
+      platform:
+        os: linux
+        architecture: amd64
+    - reference: registry.example.com/multi@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      mediaType: application/vnd.oci.image.manifest.v1+json
+      size: 1024
+      platform:
+        os: linux
+        architecture: arm64
+  - image: registry.example.com/multi@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    config:
+      created: "2099-05-01T03:15:12-07:00"
+  - image: registry.example.com/multi@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    config:
+      created: "2020-05-01T03:15:12-07:00"
+  # a multi-platform image exposes its index entries under platforms, and no config
+  - image: registry.example.com/multi:fresh
+    platforms:
+    - reference: registry.example.com/fresh@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+      digest: sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+      mediaType: application/vnd.oci.image.manifest.v1+json
+      size: 1024
+      platform:
+        os: linux
+        architecture: amd64
+    - reference: registry.example.com/fresh@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+      digest: sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+      mediaType: application/vnd.oci.image.manifest.v1+json
+      size: 1024
+      platform:
+        os: linux
+        architecture: arm64
+  - image: registry.example.com/fresh@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+    config:
+      created: "2099-05-01T03:15:12-07:00"
+  - image: registry.example.com/fresh@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    config:
+      created: "2099-05-01T03:15:12-07:00"
+  # an index too large to list has no platforms or config, and platformsOmitted gives the reason
+  - image: registry.example.com/large:1
+    imageIndex:
+      schemaVersion: 2
+    platformsOmitted: image index has 150 entries, more than the 128 listed

@@ -7,6 +7,7 @@ policies:
 - ../block-images-with-volumes.yaml
 resources:
 - resource.yaml
+- multi-platform.yaml
 results:
 - isValidatingPolicy: true
   kind: Pod
@@ -46,4 +47,17 @@ results:
   policy: block-images-with-volumes
   resources:
   - goodcronjob01
+  result: pass
+- isValidatingPolicy: true
+  kind: Pod
+  policy: block-images-with-volumes
+  resources:
+  - multi-platform-volume
+  - platforms-omitted
+  result: fail
+- isValidatingPolicy: true
+  kind: Pod
+  policy: block-images-with-volumes
+  resources:
+  - multi-platform-novolume
   result: pass
