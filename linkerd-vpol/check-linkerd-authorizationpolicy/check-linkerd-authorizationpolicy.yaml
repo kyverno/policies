@@ -32,10 +32,10 @@ spec:
   variables:
     - name: servers
       expression: >-
-        resource.List('policy.linkerd.io/v1beta1', 'servers', object.metadata.namespace).?items.orValue([])
+        dyn(resource.List('policy.linkerd.io/v1beta1', 'servers', object.metadata.namespace).?items.orValue([]))
     - name: httproutes
       expression: >-
-        resource.List('policy.linkerd.io/v1beta1', 'httproutes', object.metadata.namespace).?items.orValue([])
+        dyn(resource.List('policy.linkerd.io/v1beta1', 'httproutes', object.metadata.namespace).?items.orValue([]))
     - name: targetName
       expression: "object.spec.?targetRef.?name.orValue('')"
   validations:

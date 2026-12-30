@@ -8,6 +8,7 @@ policies:
 resources:
 - bad.yaml
 - good.yaml
+- multi-platform.yaml
 results:
 - kind: Pod
   policy: block-stale-images
@@ -19,5 +20,18 @@ results:
   policy: block-stale-images
   resources:
   - redis-good
+  result: pass
+  isValidatingPolicy: true
+- kind: Pod
+  policy: block-stale-images
+  resources:
+  - multi-platform-stale
+  - platforms-omitted
+  result: fail
+  isValidatingPolicy: true
+- kind: Pod
+  policy: block-stale-images
+  resources:
+  - multi-platform-fresh
   result: pass
   isValidatingPolicy: true

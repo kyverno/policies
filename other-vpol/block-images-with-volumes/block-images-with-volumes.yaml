@@ -21,6 +21,13 @@ spec:
   variables:
     - name: allContainers
       expression: 'object.spec.containers + object.spec.?initContainers.orValue([]) + object.spec.?ephemeralContainers.orValue([])'
+    # Kyverno sets platformsOmitted, and neither platforms nor config, for an index too large to list.
+    - name: uninspectableImages
+      expression: >-
+        variables.allContainers.filter(container,
+        !(has(exceptions.allowedImages) && container.image in exceptions.allowedImages) &&
+        has(image.GetMetadata(container.image).platformsOmitted)
+        ).map(container, container.image)
   matchConstraints:
     resourceRules:
       - resources: ["pods"]
@@ -28,5 +35,17 @@ spec:
         apiGroups: [""]
         apiVersions: ["v1"]
   validations:
+    - expression: size(variables.uninspectableImages) == 0
+      messageExpression: >-
+        'Kyverno could not inspect these images because their image index lists too many platforms: ' + variables.uninspectableImages.join(', ')
     - message: "Images containing built-in volumes are prohibited."
-      expression: 'variables.allContainers.all(container, (has(exceptions.allowedImages) && container.image in exceptions.allowedImages) || !has(image.GetMetadata(container.image).config.config.Volumes) || size(image.GetMetadata(container.image).config.config.?Volumes.orValue({})) == 0)'
+      # A multi-platform image exposes its entries under platforms, and a single-platform image exposes config.
+      expression: >-
+        variables.allContainers.all(container,
+        (has(exceptions.allowedImages) && container.image in exceptions.allowedImages) ||
+        cel.bind(m, image.GetMetadata(container.image),
+        (has(m.platforms)
+        ? m.platforms.map(p, image.GetMetadata(p.reference).config)
+        : (has(m.config) ? [m.config] : [])
+        ).all(cfg, size(cfg.?config.?Volumes.orValue({})) == 0)
+        ))
