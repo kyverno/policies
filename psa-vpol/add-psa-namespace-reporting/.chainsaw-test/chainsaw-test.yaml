@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  creationTimestamp: null
+  name: add-psa-namespace-reporting
+spec:
+  template: false
+  steps:
+    - name: step-01
+      try:
+        - apply:
+            file: ../add-psa-namespace-reporting.yaml
+        - patch:
+            resource:
+              apiVersion: policies.kyverno.io/v1
+              kind: ValidatingPolicy
+              metadata:
+                name: add-psa-namespace-reporting
+              spec:
+                validationActions: [Deny]
+        - assert:
+            file: policy-ready.yaml
+    - name: step-02
+      try:
+        - apply:
+            file: good-ns.yaml
+        - apply:
+            expect:
+              - check:
+                  (contains($error, 'This Namespace is missing a PSA label')): true
+            file: bad-ns.yaml
+    - name: step-03
+      try:
+        - patch:
+            resource:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: test
+                labels:
+                  pod-security.kubernetes.io/enforce: baseline
+        - patch:
+            expect:
+              - check:
+                  (contains($error, 'This Namespace is missing a PSA label')): true
+            resource:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: test
+                labels:
+                  pod-security.kubernetes.io/enforce: null
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: test
+                labels:
+                  pod-security.kubernetes.io/enforce: baseline
