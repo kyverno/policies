@@ -29,3 +29,23 @@ spec:
   template:
     includedNamespaces:
     - 'default'
+---
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: goodschedule04
+spec:
+  schedule: 0 07 * * *
+  template:
+    includedNamespaces:
+    - 'default'
+---
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: goodschedule05
+spec:
+  schedule: 0 0 ? * 1
+  template:
+    includedNamespaces:
+    - 'default'
