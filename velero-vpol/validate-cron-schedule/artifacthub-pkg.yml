@@ -1,0 +1,27 @@
+name: validate-cron-schedule-vpol
+version: 1.0.0
+displayName: Validate Cron Schedule in CEL expressions
+description: >-
+  A Velero Schedule is given in Cron format and must be accurate to ensure operation. This policy validates that the schedule is a valid Cron format. It accepts only numbers, *, and ? in each field, so a schedule that uses names such as MON-FRI or descriptors such as @daily fails the policy even though Velero accepts it. It also doesn't check that a step is smaller than its range, for example */60.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/velero-vpol/validate-cron-schedule/validate-cron-schedule.yaml
+  ```
+keywords:
+  - velero
+  - kyverno
+  - CEL Expressions
+readme: |
+  A Velero Schedule is given in Cron format and must be accurate to ensure operation. This policy validates that the schedule is a valid Cron format. It accepts only numbers, *, and ? in each field, so a schedule that uses names such as MON-FRI or descriptors such as @daily fails the policy even though Velero accepts it. It also doesn't check that a step is smaller than its range, for example */60.
+
+  ### Required permissions
+
+  Background scans read existing Schedules. Grant `get`, `list`, and `watch` on `schedules` in `velero.io` to the Kyverno admission and reports controllers, with ClusterRoles labeled `rbac.kyverno.io/aggregate-to-admission-controller: "true"` and `rbac.kyverno.io/aggregate-to-reports-controller: "true"`, as the Chainsaw test does in [rbac.yaml](https://github.com/kyverno/policies/blob/main/velero-vpol/validate-cron-schedule/.chainsaw-test/rbac.yaml).
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "Velero in CEL"
+  kyverno/kubernetesVersion: "1.34-1.35"
+  kyverno/subject: "Schedule"
+digest: 74780532427f59db23c966d6de28196e45fce1e2f8500fe6ce2318eeedaa3961
+createdAt: "2026-11-21T09:24:20Z"
