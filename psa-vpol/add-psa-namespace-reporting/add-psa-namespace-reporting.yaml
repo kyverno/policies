@@ -1,0 +1,34 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: add-psa-namespace-reporting
+  annotations:
+    policies.kyverno.io/title: Add PSA Namespace Reporting in CEL expressions
+    policies.kyverno.io/category: Pod Security Admission, EKS Best Practices in CEL
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Namespace
+    kyverno.io/kyverno-version: 1.17.0
+    policies.kyverno.io/minversion: 1.17.0
+    kyverno.io/kubernetes-version: "1.34-1.35"
+    policies.kyverno.io/description: >-
+      Pod Security Admission (PSA) labels on a Namespace set the Pod Security
+      Standard that its Pods must meet. This policy reports each Namespace that
+      has no PSA label, meaning no non-empty label whose key starts with
+      `pod-security.kubernetes.io/`, so administrators can find and label it.
+      It audits only: background scanning also reports existing Namespaces, and
+      no request is blocked.
+spec:
+  validationActions:
+    - Audit
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  validations:
+    - message: This Namespace is missing a PSA label.
+      expression: "object.metadata.?labels.orValue([]).exists(label, label.startsWith('pod-security.kubernetes.io/') && object.metadata.labels[label] != '')"

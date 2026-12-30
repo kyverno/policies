@@ -1,0 +1,24 @@
+name: add-psa-namespace-reporting-vpol
+version: 1.0.0
+displayName: Add PSA Namespace Reporting in CEL expressions
+description: >-
+  Pod Security Admission (PSA) labels on a Namespace set the Pod Security Standard that its Pods must meet. This policy reports each Namespace that has no PSA label, meaning no non-empty label whose key starts with `pod-security.kubernetes.io/`, so administrators can find and label it. It audits only: background scanning also reports existing Namespaces, and no request is blocked.
+install: |-
+  ```shell
+  kubectl apply -f https://raw.githubusercontent.com/kyverno/policies/main/psa-vpol/add-psa-namespace-reporting/add-psa-namespace-reporting.yaml
+  ```
+keywords:
+  - kyverno
+  - Pod Security Admission
+  - EKS Best Practices
+  - CEL Expressions
+readme: |
+  Pod Security Admission (PSA) labels on a Namespace set the Pod Security Standard that its Pods must meet. This policy reports each Namespace that has no PSA label, meaning no non-empty label whose key starts with `pod-security.kubernetes.io/`, so administrators can find and label it. It audits only: background scanning also reports existing Namespaces, and no request is blocked.
+
+  Refer to the documentation for more details on Kyverno annotations: https://artifacthub.io/docs/topics/annotations/kyverno/
+annotations:
+  kyverno/category: "Pod Security Admission, EKS Best Practices in CEL"
+  kyverno/kubernetesVersion: "1.34-1.35"
+  kyverno/subject: "Namespace"
+digest: 78fc39802e48e38a2364d4bbfc3d03bee437626670a2b449925792072130bcef
+createdAt: "2026-12-30T21:16:09Z"
