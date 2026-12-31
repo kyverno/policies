@@ -40,8 +40,8 @@ spec:
       expression: "object.spec.?targetRef.?name.orValue('')"
   validations:
     - expression: >-
-        variables.servers.exists(s, s.metadata.name == variables.targetName) ||
-        variables.httproutes.exists(r, r.metadata.name == variables.targetName)
+        dyn(variables.servers).exists(s, s.metadata.name == variables.targetName) ||
+        dyn(variables.httproutes).exists(r, r.metadata.name == variables.targetName)
       messageExpression: >-
         'Server or HTTPRoute not found for this AuthorizationPolicy. No Server or
         HTTPRoute named ' + variables.targetName + ' exists in Namespace ' +

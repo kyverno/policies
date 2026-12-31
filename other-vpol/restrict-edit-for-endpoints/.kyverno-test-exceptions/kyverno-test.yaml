@@ -3,7 +3,8 @@ kind: Test
 metadata:
   name: restrict-edit-for-endpoints-exception
 policies: [../restrict-edit-for-endpoints.yaml]
-resources: [../.kyverno-test/resource.yaml]
+resources:
+- ../.kyverno-test/resource.yaml
 exceptions: [../.kyverno-test/exception.yaml]
 results:
 - isValidatingPolicy: true
